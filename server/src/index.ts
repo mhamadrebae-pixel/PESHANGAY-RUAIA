@@ -35,7 +35,7 @@ app.use(cors({
 }));
 app.use(express.json());
 
-const IS_VERCEL = Boolean(process.env.VERCEL);
+const IS_VERCEL = Boolean(process.env.VERCEL && !process.env.DOCKER_CONTAINER);
 
 // دەستپێکردنی داتابەیس
 initializeDatabase();

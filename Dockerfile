@@ -26,6 +26,7 @@ RUN npm run build --prefix server
 RUN mkdir -p /app/data
 
 ENV NODE_ENV=production
+ENV DOCKER_CONTAINER=1
 ENV PORT=5000
 ENV DB_PATH=/app/data/ruya_mobile.db
 
