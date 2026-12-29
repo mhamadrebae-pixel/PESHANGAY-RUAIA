@@ -8,21 +8,44 @@ import { restoreDatabaseFromCloud, scheduleCloudSync } from './cloudSync.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// شوێنی داتابەیس (لۆکاڵ یان گۆڕاو بەپێی ژینگەی کڵاود)
-export const DB_PATH = process.env.DB_PATH || path.resolve(__dirname, '../../ruya_mobile.db');
+// شوێنی داتابەیس (لەسەر Vercel ناچارە لە /tmp بێت، لە لۆکاڵ لە فۆڵدەری پرۆژە)
+const IS_VERCEL = Boolean(process.env.VERCEL);
+export const DB_PATH = process.env.DB_PATH || (IS_VERCEL ? '/tmp/ruya_mobile.db' : path.resolve(__dirname, '../../ruya_mobile.db'));
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
-// گەڕاندنەوەی داتابەیس لە Upstash Cloud ئەگەر پێشتر پاشەکەوت کرابێت (پێش کردنەوەی SQLite)
+// گەڕاندنەوەی داتابەیس لە Upstash / Vercel KV پێش کردنەوەی SQLite
 const restoredFromCloud = await restoreDatabaseFromCloud(DB_PATH);
 
-export const db = new Database(DB_PATH, {
-    // بۆ دڵنیابوون لە وەرگرتنی هەڵەکان
-    verbose: process.env.NODE_ENV === 'development' ? console.log : undefined
+function openSqliteConnection(): Database.Database {
+    const conn = new Database(DB_PATH, {
+        verbose: process.env.NODE_ENV === 'development' ? console.log : undefined
+    });
+    conn.pragma('foreign_keys = ON');
+    conn.pragma('journal_mode = WAL');
+    return conn;
+}
+
+let _db: Database.Database = openSqliteConnection();
+
+/**
+ * Proxy بۆ ئەوەی هەر کاتێک لەسەر Vercel داتابەیس لە کڵاودەوە نوێکرایەوە،
+ * هەموو ڕێڕەوەکان خۆکارانە داتابەیسە نوێیەکە ببینن.
+ */
+export const db: Database.Database = new Proxy({} as Database.Database, {
+    get(_target, prop) {
+        const value = (_db as any)[prop];
+        return typeof value === 'function' ? value.bind(_db) : value;
+    }
 });
 
-// چالاککردنی Foreign Keys و Performance Pragmas
-db.pragma('foreign_keys = ON');
-db.pragma('journal_mode = WAL'); // دڵنیایی بەرز بۆ نەفەوتانی داتا و خێرایی زۆر
+export function reopenDatabase() {
+    try {
+        _db.close();
+    } catch {
+        // ignore
+    }
+    _db = openSqliteConnection();
+}
 
 /**
  * جێبەجێکردنی خشتەکان و داتای سەرەتایی

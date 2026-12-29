@@ -1,14 +1,29 @@
 {
   "name": "ruya-mobile-pos-system",
   "version": "1.0.0",
+  "type": "module",
   "description": "سیستەمی پێشکەوتووی دوکانی مۆبایلی روئیا - کۆگا، قیست، قەرز و ئەرشیف",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "start": "npm start --prefix server",
     "server:dev": "npm run dev --prefix server",
     "client:dev": "npm run dev --prefix client",
     "build:server": "npm run build --prefix server",
     "build:client": "npm run build --prefix client",
-    "build": "npm run build:server && npm run build:client"
+    "build": "npm run build:server && npm run build:client",
+    "vercel-build": "npm install --prefix client && npm run build --prefix client && npm install --prefix server && npm run build --prefix server"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^4.3.6"
   },
   "keywords": ["pos", "mobile-shop", "kurdistan", "installments", "imei"],
   "author": "Ruya Tech",

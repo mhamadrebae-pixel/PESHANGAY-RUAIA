@@ -8,7 +8,7 @@ import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const BACKUPS_DIR = path.resolve(__dirname, '../../../backups');
+const BACKUPS_DIR = process.env.VERCEL ? '/tmp/backups' : path.resolve(__dirname, '../../../backups');
 
 const router = Router();
 

@@ -42,6 +42,7 @@ export function isCloudSyncEnabled(): boolean {
 export function getCloudSyncStatus() {
     return {
         enabled: isCloudSyncEnabled(),
+        isVercel: Boolean(process.env.VERCEL),
         lastSyncAt,
         lastError,
         key: REDIS_DATA_KEY,
@@ -49,23 +50,26 @@ export function getCloudSyncStatus() {
 }
 
 /**
- * گەڕاندنەوەی داتابەیس لە Upstash Redis Cloud پێش کردنەوەی SQLite (لە کاتی داگیرسانی سێرڤەر)
+ * گەڕاندنەوەی داتابەیس لە Upstash Redis / Vercel KV Cloud پێش کردنەوەی SQLite
  */
 export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean> {
     const redis = getRedisClient();
     if (!redis) return false;
 
     try {
-        const b64 = await redis.get<string>(REDIS_DATA_KEY);
+        const [b64, meta] = await Promise.all([
+            redis.get<string>(REDIS_DATA_KEY),
+            redis.get<{ updatedAt?: string }>(REDIS_META_KEY),
+        ]);
+
         if (!b64 || typeof b64 !== 'string') {
-            console.log('☁️ هیچ کۆپییەکی پێشووی داتابەیس لە Upstash Cloud نەدۆزرایەوە — داتابەیسی نوێ دروست دەکرێت.');
+            console.log('☁️ هیچ کۆپییەکی پێشووی داتابەیس لە Upstash/Vercel KV نەدۆزرایەوە — داتابەیسی نوێ دروست دەکرێت.');
             return false;
         }
 
         const gzBuf = Buffer.from(b64, 'base64');
         const sqliteBuf = zlib.gunzipSync(gzBuf);
 
-        // دڵنیابوون لە دروستیی هیدەری فایلی SQLite
         const header = sqliteBuf.subarray(0, 16).toString('utf-8');
         if (!header.startsWith('SQLite format 3')) {
             throw new Error('Invalid SQLite header in cloud snapshot');
@@ -73,7 +77,6 @@ export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean>
 
         fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-        // سڕینەوەی فایلە کاتییەکانی WAL/SHM پێش نووسینی کۆپی پاک
         for (const suffix of ['-wal', '-shm']) {
             const walFile = `${dbPath}${suffix}`;
             if (fs.existsSync(walFile)) {
@@ -85,19 +88,41 @@ export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean>
         fs.writeFileSync(tmpPath, sqliteBuf);
         fs.renameSync(tmpPath, dbPath);
 
-        lastSyncAt = new Date().toISOString();
+        lastSyncAt = meta?.updatedAt || new Date().toISOString();
         lastError = null;
-        console.log(`☁️ داتابەیسی دوکانی «روئیا» بە سەرکەوتوویی لە Upstash Cloud گەڕێندرایەوە (${Math.round(sqliteBuf.length / 1024)} KB).`);
+        console.log(`☁️ داتابەیسی «روئیا» لە Upstash/Vercel KV گەڕێندرایەوە (${Math.round(sqliteBuf.length / 1024)} KB).`);
         return true;
     } catch (err: any) {
         lastError = err?.message || 'Cloud restore failed';
-        console.error('⚠️ هەڵە لە گەڕاندنەوەی داتابەیس لە Upstash Cloud:', err);
+        console.error('⚠️ هەڵە لە گەڕاندنەوەی داتابەیس لە کڵاود:', err);
         return false;
     }
 }
 
 /**
- * ناردنی کۆپییەکی WAL-Safe و پەستێنراوی داتابەیس بۆ Upstash Redis Cloud
+ * پشکنین بۆ داتای نوێتر لە کڵاود (تایبەت بە فرە-ئامێر و Vercel Serverless)
+ */
+export async function syncFromCloudIfNewer(dbPath: string, reopenDb: () => void): Promise<boolean> {
+    const redis = getRedisClient();
+    if (!redis) return false;
+
+    try {
+        const meta = await redis.get<{ updatedAt?: string }>(REDIS_META_KEY);
+        if (meta?.updatedAt && meta.updatedAt !== lastSyncAt) {
+            const restored = await restoreDatabaseFromCloud(dbPath);
+            if (restored) {
+                reopenDb();
+                return true;
+            }
+        }
+    } catch (err: any) {
+        lastError = err?.message || 'Cloud check failed';
+    }
+    return false;
+}
+
+/**
+ * ناردنی کۆپییەکی WAL-Safe و پەستێنراوی داتابەیس بۆ Upstash Redis / Vercel KV
  */
 export async function syncDatabaseToCloudNow(db: any, dbPath: string): Promise<boolean> {
     const redis = getRedisClient();
@@ -133,7 +158,7 @@ export async function syncDatabaseToCloudNow(db: any, dbPath: string): Promise<b
         return true;
     } catch (err: any) {
         lastError = err?.message || 'Cloud sync failed';
-        console.error('⚠️ هەڵە لە هاوکاتکردنی داتابەیس بۆ Upstash Cloud:', err);
+        console.error('⚠️ هەڵە لە هاوکاتکردنی داتابەیس بۆ کڵاود:', err);
         return false;
     } finally {
         try {
@@ -144,13 +169,13 @@ export async function syncDatabaseToCloudNow(db: any, dbPath: string): Promise<b
         isSyncing = false;
         if (pendingResync) {
             pendingResync = false;
-            void syncDatabaseToCloudNow(db, dbPath);
+            await syncDatabaseToCloudNow(db, dbPath);
         }
     }
 }
 
 /**
- * خشتەبەندکردنی هاوکاتکردنی خۆکار دوای هەر گۆڕانکارییەک (Debounced 800ms)
+ * خشتەبەندکردنی هاوکاتکردنی خۆکار بۆ سێرڤەری هەمیشەیی (لۆکاڵ / Render)
  */
 export function scheduleCloudSync(db: any, dbPath: string): void {
     if (!isCloudSyncEnabled()) return;
