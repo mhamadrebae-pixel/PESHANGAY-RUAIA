@@ -1,0 +1,16 @@
+{
+  "name": "ruya-mobile-pos-system",
+  "version": "1.0.0",
+  "description": "سیستەمی پێشکەوتووی دوکانی مۆبایلی روئیا - کۆگا، قیست، قەرز و ئەرشیف",
+  "scripts": {
+    "start": "npm start --prefix server",
+    "server:dev": "npm run dev --prefix server",
+    "client:dev": "npm run dev --prefix client",
+    "build:server": "npm run build --prefix server",
+    "build:client": "npm run build --prefix client",
+    "build": "npm run build:server && npm run build:client"
+  },
+  "keywords": ["pos", "mobile-shop", "kurdistan", "installments", "imei"],
+  "author": "Ruya Tech",
+  "license": "ISC"
+}

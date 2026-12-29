@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: peshangay-ruaia-pos
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DB_PATH
+        value: /app/data/ruya_mobile.db
+      - key: JWT_SECRET
+        generateValue: true

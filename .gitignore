@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build outputs
+server/dist/
+client/dist/
+*.tsbuildinfo
+
+# Local SQLite database & WAL files (never commit shop data)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+data/
+server/data/
+
+# Local tools & backups (large binaries & private backups)
+tools/
+backups/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp.*
