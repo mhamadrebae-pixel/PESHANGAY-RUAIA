@@ -18,6 +18,7 @@ import supplierRoutes from './routes/suppliers.js';
 import dashboardRoutes from './routes/dashboard.js';
 import settingRoutes from './routes/settings.js';
 import auditRoutes from './routes/audit.js';
+import shopRoutes from './routes/shop.js';
 
 dotenv.config();
 
@@ -47,7 +48,7 @@ app.use('/api', async (req, res, next) => {
 
     if (IS_VERCEL && isCloudSyncEnabled()) {
         try {
-            await syncFromCloudIfNewer(DB_PATH, reopenDatabase);
+            await syncFromCloudIfNewer(DB_PATH, reopenDatabase, isWrite);
         } catch {
             // keep local /tmp fallback
         }
@@ -89,6 +90,7 @@ app.use('/api/suppliers', supplierRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/settings', settingRoutes);
 app.use('/api/audit-logs', auditRoutes);
+app.use('/api/shop', shopRoutes);
 
 // پشکنینی کارکردنی سێرڤەر (Health Check)
 app.get('/api/health', (_req, res) => {

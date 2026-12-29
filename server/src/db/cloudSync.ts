@@ -15,6 +15,8 @@ let lastError: string | null = null;
 let isSyncing = false;
 let pendingResync = false;
 let syncTimer: NodeJS.Timeout | null = null;
+let inFlightRestore: Promise<boolean> | null = null;
+let lastMetaCheckAt = 0;
 
 function getRedisClient(): Redis | null {
     if (redisClient) return redisClient;
@@ -50,63 +52,83 @@ export function getCloudSyncStatus() {
 }
 
 /**
- * گەڕاندنەوەی داتابەیس لە Upstash Redis / Vercel KV Cloud پێش کردنەوەی SQLite
+ * گەڕاندنەوەی داتابەیس لە Upstash Redis / Vercel KV Cloud پێش کردنەوەی SQLite (بە قوفڵی Single-Flight)
  */
 export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean> {
-    const redis = getRedisClient();
-    if (!redis) return false;
+    if (inFlightRestore) return inFlightRestore;
+    inFlightRestore = (async () => {
+        const redis = getRedisClient();
+        if (!redis) return false;
 
-    try {
-        const [b64, meta] = await Promise.all([
-            redis.get<string>(REDIS_DATA_KEY),
-            redis.get<{ updatedAt?: string }>(REDIS_META_KEY),
-        ]);
+        try {
+            const [b64, meta] = await Promise.all([
+                redis.get<string>(REDIS_DATA_KEY),
+                redis.get<{ updatedAt?: string }>(REDIS_META_KEY),
+            ]);
 
-        if (!b64 || typeof b64 !== 'string') {
-            console.log('☁️ هیچ کۆپییەکی پێشووی داتابەیس لە Upstash/Vercel KV نەدۆزرایەوە — داتابەیسی نوێ دروست دەکرێت.');
-            return false;
-        }
-
-        const gzBuf = Buffer.from(b64, 'base64');
-        const sqliteBuf = zlib.gunzipSync(gzBuf);
-
-        const header = sqliteBuf.subarray(0, 16).toString('utf-8');
-        if (!header.startsWith('SQLite format 3')) {
-            throw new Error('Invalid SQLite header in cloud snapshot');
-        }
-
-        fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-
-        for (const suffix of ['-wal', '-shm']) {
-            const walFile = `${dbPath}${suffix}`;
-            if (fs.existsSync(walFile)) {
-                fs.unlinkSync(walFile);
+            if (!b64 || typeof b64 !== 'string') {
+                console.log('☁️ هیچ کۆپییەکی پێشووی داتابەیس لە Upstash/Vercel KV نەدۆزرایەوە — داتابەیسی نوێ دروست دەکرێت.');
+                return false;
             }
+
+            const gzBuf = Buffer.from(b64, 'base64');
+            const sqliteBuf = zlib.gunzipSync(gzBuf);
+
+            const header = sqliteBuf.subarray(0, 16).toString('utf-8');
+            if (!header.startsWith('SQLite format 3')) {
+                throw new Error('Invalid SQLite header in cloud snapshot');
+            }
+
+            fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+
+            for (const suffix of ['-wal', '-shm']) {
+                const walFile = `${dbPath}${suffix}`;
+                if (fs.existsSync(walFile)) {
+                    fs.unlinkSync(walFile);
+                }
+            }
+
+            const tmpPath = `${dbPath}.restore.${Date.now()}.${Math.random().toString(36).slice(2, 6)}`;
+            fs.writeFileSync(tmpPath, sqliteBuf);
+            fs.renameSync(tmpPath, dbPath);
+
+            lastSyncAt = meta?.updatedAt || new Date().toISOString();
+            lastMetaCheckAt = Date.now();
+            lastError = null;
+            console.log(`☁️ داتابەیسی «روئیا» لە Upstash/Vercel KV گەڕێندرایەوە (${Math.round(sqliteBuf.length / 1024)} KB).`);
+            return true;
+        } catch (err: any) {
+            lastError = err?.message || 'Cloud restore failed';
+            console.error('⚠️ هەڵە لە گەڕاندنەوەی داتابەیس لە کڵاود:', err);
+            return false;
+        } finally {
+            inFlightRestore = null;
         }
-
-        const tmpPath = `${dbPath}.restore.${Date.now()}`;
-        fs.writeFileSync(tmpPath, sqliteBuf);
-        fs.renameSync(tmpPath, dbPath);
-
-        lastSyncAt = meta?.updatedAt || new Date().toISOString();
-        lastError = null;
-        console.log(`☁️ داتابەیسی «روئیا» لە Upstash/Vercel KV گەڕێندرایەوە (${Math.round(sqliteBuf.length / 1024)} KB).`);
-        return true;
-    } catch (err: any) {
-        lastError = err?.message || 'Cloud restore failed';
-        console.error('⚠️ هەڵە لە گەڕاندنەوەی داتابەیس لە کڵاود:', err);
-        return false;
-    }
+    })();
+    return inFlightRestore;
 }
 
 /**
- * پشکنین بۆ داتای نوێتر لە کڵاود (تایبەت بە فرە-ئامێر و Vercel Serverless)
+ * پشکنین بۆ داتای نوێتر لە کڵاود (تایبەت بە فرە-ئامێر و Vercel Fluid Compute)
  */
-export async function syncFromCloudIfNewer(dbPath: string, reopenDb: () => void): Promise<boolean> {
+export async function syncFromCloudIfNewer(dbPath: string, reopenDb: () => void, forceCheck = false): Promise<boolean> {
+    if (isSyncing) return false;
+    if (inFlightRestore) {
+        await inFlightRestore;
+        return false;
+    }
+
+    const now = Date.now();
+    // بۆ داواکاری خێرای پشت لە دوای یەک (GET)، هەر ٢ چرکە جارێک مێتا دەپشکنێت
+    if (!forceCheck && lastSyncAt && now - lastMetaCheckAt < 2000) {
+        return false;
+    }
+
     const redis = getRedisClient();
     if (!redis) return false;
 
     try {
+        lastMetaCheckAt = now;
         const meta = await redis.get<{ updatedAt?: string }>(REDIS_META_KEY);
         if (meta?.updatedAt && meta.updatedAt !== lastSyncAt) {
             const restored = await restoreDatabaseFromCloud(dbPath);
