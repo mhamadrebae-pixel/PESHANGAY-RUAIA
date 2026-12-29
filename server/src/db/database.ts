@@ -3,13 +3,17 @@ import path from 'path';
 import fs from 'fs';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
+import { restoreDatabaseFromCloud, scheduleCloudSync } from './cloudSync.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // شوێنی داتابەیس (لۆکاڵ یان گۆڕاو بەپێی ژینگەی کڵاود)
-const DB_PATH = process.env.DB_PATH || path.resolve(__dirname, '../../ruya_mobile.db');
+export const DB_PATH = process.env.DB_PATH || path.resolve(__dirname, '../../ruya_mobile.db');
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
+// گەڕاندنەوەی داتابەیس لە Upstash Cloud ئەگەر پێشتر پاشەکەوت کرابێت (پێش کردنەوەی SQLite)
+const restoredFromCloud = await restoreDatabaseFromCloud(DB_PATH);
 
 export const db = new Database(DB_PATH, {
     // بۆ دڵنیابوون لە وەرگرتنی هەڵەکان
@@ -33,6 +37,11 @@ export function initializeDatabase() {
 
     // زانیارییە سەرەتاییەکان ئەگەر داتابەیسەکە تازە بێت
     seedInitialData();
+
+    // ئەگەر کڵاود چالاک بێت و یەکەم جار بێت، کۆپیی سەرەتایی بنێرە بۆ Upstash
+    if (!restoredFromCloud) {
+        scheduleCloudSync(db, DB_PATH);
+    }
 
     console.log('✅ بنکەدراوەی دوکانی «روئیا» بە سەرکەوتوویی ئامادە کرا.');
 }

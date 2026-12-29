@@ -2,7 +2,8 @@ import { Router, Request, Response } from 'express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { db, logActivity } from '../db/database.js';
+import { db, DB_PATH, logActivity } from '../db/database.js';
+import { getCloudSyncStatus, syncDatabaseToCloudNow } from '../db/cloudSync.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -133,6 +134,35 @@ router.get('/backup-download', authenticateToken, requireAdmin, async (req: Requ
         res.download(fullPath, fileName);
     } catch (err: any) {
         res.status(500).json({ success: false, message: 'هەڵە لە دابەزاندنی باکئەپ: ' + err.message });
+    }
+});
+
+/**
+ * دۆخی پەیوەندی بە Upstash Cloud Sync
+ */
+router.get('/cloud-status', authenticateToken, (_req: Request, res: Response) => {
+    res.json({ success: true, cloud: getCloudSyncStatus() });
+});
+
+/**
+ * هاوکاتکردنی دەستیی خێرا لەگەڵ Upstash Cloud
+ */
+router.post('/cloud-sync', authenticateToken, requireAdmin, async (_req: Request, res: Response) => {
+    try {
+        const status = getCloudSyncStatus();
+        if (!status.enabled) {
+            return res.status(400).json({
+                success: false,
+                message: 'کلیلەکانی Upstash Redis (UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN) لە سێرڤەر دیاری نەکراون.'
+            });
+        }
+        const ok = await syncDatabaseToCloudNow(db, DB_PATH);
+        if (!ok) {
+            return res.status(500).json({ success: false, message: 'هاوکاتکردن لەگەڵ کڵاود سەرکەوتوو نەبوو.' });
+        }
+        res.json({ success: true, message: 'تەواوی داتابەیس بە سەرکەوتوویی هاوکات کرا لەگەڵ Upstash Cloud.', cloud: getCloudSyncStatus() });
+    } catch (err: any) {
+        res.status(500).json({ success: false, message: 'هەڵە لە هاوکاتکردنی کڵاود: ' + err.message });
     }
 });
 

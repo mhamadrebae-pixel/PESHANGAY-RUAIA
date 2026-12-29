@@ -13,6 +13,8 @@ import {
   HardDrive,
   KeyRound,
   Power,
+  Cloud,
+  RefreshCw,
 } from 'lucide-react';
 
 interface SettingsViewProps {
@@ -34,6 +36,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
   const [users, setUsers] = useState<User[]>([]);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState<{ enabled: boolean; lastSyncAt: string | null; lastError: string | null } | null>(null);
+  const [syncingCloud, setSyncingCloud] = useState(false);
 
   // فۆرمی گۆڕینی تێپەڕەوشەی خۆت
   const [currentPassword, setCurrentPassword] = useState('');
@@ -58,9 +62,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
   async function loadSettingsData() {
     try {
-      const [setRes, usersRes] = await Promise.all([
+      const [setRes, usersRes, cloudRes] = await Promise.all([
         api.getSettings(),
         isAdmin ? api.getUsers() : Promise.resolve({ success: false, users: [] }),
+        api.getCloudStatus().catch(() => ({ success: false, cloud: null })),
       ]);
 
       if (setRes.success && setRes.settings) {
@@ -68,6 +73,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
       }
       if (usersRes.success && usersRes.users) {
         setUsers(usersRes.users);
+      }
+      if (cloudRes.success && cloudRes.cloud) {
+        setCloudStatus(cloudRes.cloud);
       }
     } catch (err) {
       console.error(err);
@@ -130,6 +138,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
       alert(err.message || 'هەڵە لە دابەزاندنی باکئەپ');
     } finally {
       setBackupBusy(false);
+    }
+  };
+
+  const handleManualCloudSync = async () => {
+    setSyncingCloud(true);
+    try {
+      const res = await api.triggerCloudSync();
+      if (res.success) {
+        if (res.cloud) setCloudStatus(res.cloud);
+        showSuccess(res.message);
+      }
+    } catch (err: any) {
+      alert(err.message || 'هەڵە لە هاوکاتکردنی کڵاود');
+    } finally {
+      setSyncingCloud(false);
     }
   };
 
@@ -198,7 +221,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               ڕۆژانە بە یەک کلیک کۆپییەکی سەلامەت لە هەموو فرۆشتن، قیست، قەرز، کۆگا و ئەرشیف بگرە و لەسەر فلاش یان Google Drive بیپارێزە.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {cloudStatus?.enabled && (
+              <button
+                type="button"
+                disabled={syncingCloud}
+                onClick={handleManualCloudSync}
+                className="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-lg shadow-sky-600/20"
+              >
+                {syncingCloud ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Cloud className="w-4 h-4" />}
+                <span>هاوکاتکردن لەگەڵ کڵاود</span>
+              </button>
+            )}
             <button
               type="button"
               disabled={backupBusy}
@@ -218,6 +252,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               <span>دابەزاندنی فایل (.db)</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* کارتی دۆخی Upstash Cloud Sync */}
+      {isAdmin && cloudStatus && (
+        <div className={`p-3.5 rounded-2xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+          cloudStatus.enabled
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+            : 'bg-slate-900 border-slate-800 text-slate-400'
+        }`}>
+          <div className="flex items-center gap-2">
+            <Cloud className={`w-4 h-4 ${cloudStatus.enabled ? 'text-emerald-400' : 'text-slate-500'}`} />
+            <span>
+              {cloudStatus.enabled
+                ? 'پەیوەستە بە Upstash Redis Cloud — هەموو داتاکان خۆکارانە لە کڵاود پارێزراون.'
+                : 'دۆخی لۆکاڵ (ئۆفلاین): داتاکان لەسەر کۆمپیوتەرەکە پارێزراون. بۆ کڵاودی Render، کلیلەکانی UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN زیاد بکە.'}
+            </span>
+          </div>
+          {cloudStatus.lastSyncAt && (
+            <span className="font-mono text-[11px] ltr-num text-emerald-400">
+              کۆتا هاوکاتکردن: {cloudStatus.lastSyncAt.slice(0, 19).replace('T', ' ')}
+            </span>
+          )}
         </div>
       )}
 

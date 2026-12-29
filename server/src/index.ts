@@ -4,7 +4,8 @@ import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { initializeDatabase } from './db/database.js';
+import { db, DB_PATH, initializeDatabase } from './db/database.js';
+import { getCloudSyncStatus, scheduleCloudSync, syncDatabaseToCloudNow } from './db/cloudSync.js';
 
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
@@ -37,6 +38,18 @@ app.use(express.json());
 // دەستپێکردنی داتابەیس
 initializeDatabase();
 
+// هاوکاتکردنی خۆکار لەگەڵ Upstash Cloud دوای هەر گۆڕانکارییەکی سەرکەوتوو لە داتابەیس
+app.use('/api', (req, res, next) => {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+        res.on('finish', () => {
+            if (res.statusCode < 400) {
+                scheduleCloudSync(db, DB_PATH);
+            }
+        });
+    }
+    next();
+});
+
 // بەستنەوەی ڕێڕەوەکانی API
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
@@ -55,6 +68,7 @@ app.get('/api/health', (_req, res) => {
     res.json({
         success: true,
         message: 'سێرڤەری سیستەمی دوکانی مۆبایلی «روئیا» چالاکە.',
+        cloud_sync: getCloudSyncStatus(),
         time: new Date().toISOString()
     });
 });
@@ -94,5 +108,18 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 app.listen(PORT, () => {
     console.log(`🚀 سێرڤەری روئیا لەسەر پۆرتی http://localhost:${PORT} کار دەکات.`);
 });
+
+// پاشەکەوتکردنی کۆتا گۆڕانکارییەکان بۆ Upstash Cloud پێش کوژانەوەی سێرڤەر (Render Sleep / Restart)
+async function handleGracefulShutdown(signal: string) {
+    console.log(`🛑 پەیامی (${signal}) وەرگیرا — دڵنیابوون لە پاشەکەوتکردنی کڵاود...`);
+    try {
+        await syncDatabaseToCloudNow(db, DB_PATH);
+    } catch {
+        // ignore
+    }
+    process.exit(0);
+}
+process.on('SIGTERM', () => void handleGracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => void handleGracefulShutdown('SIGINT'));
 
 export default app;

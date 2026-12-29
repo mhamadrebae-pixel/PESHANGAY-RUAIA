@@ -119,9 +119,11 @@ export const api = {
   // Audit Logs
   getAuditLogs: (params?: Record<string, any>) => request<any>(`/audit-logs${buildQuery(params)}`),
 
-  // Settings & Backup
+  // Settings & Backup & Cloud Sync
   getSettings: () => request<any>('/settings'),
   updateSettings: (data: any) => request<any>('/settings', { method: 'PUT', body: JSON.stringify(data) }),
+  getCloudStatus: () => request<any>('/settings/cloud-status'),
+  triggerCloudSync: () => request<any>('/settings/cloud-sync', { method: 'POST' }),
   createLocalBackup: () => request<any>('/settings/backup-local', { method: 'POST' }),
   downloadBackup: async () => {
     const token = getToken();
