@@ -58,6 +58,12 @@ export function initializeDatabase() {
     const schemaSql = fs.readFileSync(schemaPath, 'utf-8');
     db.exec(schemaSql);
 
+    // نوێکردنەوەی ستوونی نوێ بۆ داتابەیسە کۆنەکان (Safe Migrations)
+    const productColumns = db.prepare('PRAGMA table_info(products)').all() as { name: string }[];
+    if (!productColumns.some((col) => col.name === 'image_url')) {
+        db.exec('ALTER TABLE products ADD COLUMN image_url TEXT');
+    }
+
     // زانیارییە سەرەتاییەکان ئەگەر داتابەیسەکە تازە بێت
     seedInitialData();
 

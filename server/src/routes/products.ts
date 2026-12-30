@@ -163,7 +163,7 @@ router.post('/', authenticateToken, (req: Request, res: Response) => {
         const {
             barcode, name, category_id, brand, model, type,
             cost_price_usd, sell_price_usd, cost_price_iqd, sell_price_iqd,
-            stock_quantity, min_stock_alert, notes
+            stock_quantity, min_stock_alert, notes, image_url
         } = req.body;
 
         if (!name || !type) {
@@ -182,14 +182,14 @@ router.post('/', authenticateToken, (req: Request, res: Response) => {
             INSERT INTO products (
                 barcode, name, category_id, brand, model, type,
                 cost_price_usd, sell_price_usd, cost_price_iqd, sell_price_iqd,
-                stock_quantity, min_stock_alert, notes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                stock_quantity, min_stock_alert, notes, image_url
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         const result = stmt.run(
             barcode || null, name, category_id || null, brand || null, model || null, type,
             cost_price_usd || 0, sell_price_usd || 0, cost_price_iqd || 0, sell_price_iqd || 0,
-            stock_quantity || 0, min_stock_alert || 3, notes || null
+            stock_quantity || 0, min_stock_alert || 3, notes || null, image_url?.trim() || null
         );
 
         const newId = result.lastInsertRowid;
@@ -227,7 +227,7 @@ router.put('/:id', authenticateToken, (req: Request, res: Response) => {
         const {
             barcode, name, category_id, brand, model, type,
             cost_price_usd, sell_price_usd, cost_price_iqd, sell_price_iqd,
-            stock_quantity, min_stock_alert, notes
+            stock_quantity, min_stock_alert, notes, image_url
         } = req.body;
 
         // پشکنینی دووبارە نەبوونی بارکۆد لەسەر کاڵای تر
@@ -249,14 +249,14 @@ router.put('/:id', authenticateToken, (req: Request, res: Response) => {
             UPDATE products SET
                 barcode = ?, name = ?, category_id = ?, brand = ?, model = ?, type = ?,
                 cost_price_usd = ?, sell_price_usd = ?, cost_price_iqd = ?, sell_price_iqd = ?,
-                stock_quantity = ?, min_stock_alert = ?, notes = ?, updated_at = datetime('now', 'localtime')
+                stock_quantity = ?, min_stock_alert = ?, notes = ?, image_url = ?, updated_at = datetime('now', 'localtime')
             WHERE id = ?
         `);
 
         stmt.run(
             barcode || null, name, category_id || null, brand || null, model || null, type,
             cost_price_usd, sell_price_usd, cost_price_iqd, sell_price_iqd,
-            finalStock, min_stock_alert, notes, id
+            finalStock, min_stock_alert, notes, image_url?.trim() || null, id
         );
 
         // ئەرشیفکردنی گۆڕانکاری نرخ یان کاڵا

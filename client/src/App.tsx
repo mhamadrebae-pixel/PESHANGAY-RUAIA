@@ -17,7 +17,15 @@ import { SuppliersView } from './views/SuppliersView';
 import { ExpensesView } from './views/ExpensesView';
 import { AuditView } from './views/AuditView';
 import { SettingsView } from './views/SettingsView';
+import { ShopView } from './shop/ShopView';
 import { api } from './api/client';
+import {
+  LayoutDashboard,
+  ShoppingCart,
+  Package,
+  CalendarCheck,
+  Menu,
+} from 'lucide-react';
 
 const MainLayout: React.FC = () => {
   const { user, loading } = useAuth();
@@ -52,6 +60,11 @@ const MainLayout: React.FC = () => {
     }
   }, [user, activeTab]);
 
+  // دڵنیابوون لە داخراوبوونی مینیوی مۆبایل لە کاتی چوونەژوورەوە
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [user]);
+
   // شۆرتکاتی کیبۆرد (F2 بۆ کردنەوەی سکانەر)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,7 +79,7 @@ const MainLayout: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
+      <div className="min-h-[100dvh] bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
         چاوەڕوانبە...
       </div>
     );
@@ -76,7 +89,6 @@ const MainLayout: React.FC = () => {
     return <LoginView />;
   }
 
-  // کردنەوەی پسوولە دوای فرۆشتن
   const handleSaleComplete = (fullSaleData: any) => {
     setReceiptData(fullSaleData);
     setIsReceiptModalOpen(true);
@@ -95,9 +107,16 @@ const MainLayout: React.FC = () => {
     }
   };
 
+  const mobileQuickTabs: { id: TabType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'dashboard', label: 'داشبۆرد', icon: LayoutDashboard },
+    { id: 'pos', label: 'فرۆشتن', icon: ShoppingCart },
+    { id: 'inventory', label: 'کۆگا', icon: Package },
+    { id: 'installments', label: 'قیست', icon: CalendarCheck },
+  ];
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-950 font-sans text-slate-100 antialiased select-none">
-      {/* سایباری سەرەکی لە تەنیشت */}
+    <div className="flex h-[100dvh] w-screen overflow-hidden bg-slate-950 font-sans text-slate-100 antialiased select-none">
+      {/* سایباری سەرەکی (لە مۆبایل وەک Drawer دەکرێتەوە، لە کۆمپیوتەر جێگیرە) */}
       <Sidebar
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
@@ -120,7 +139,7 @@ const MainLayout: React.FC = () => {
         />
 
         {/* شاشەی چالاک */}
-        <main className="flex-1 flex overflow-hidden relative">
+        <main className="flex-1 flex overflow-hidden relative min-h-0">
           {activeTab === 'dashboard' && (
             <DashboardView
               onNavigateTab={(tab) => setActiveTab(tab)}
@@ -167,6 +186,35 @@ const MainLayout: React.FC = () => {
             <SettingsView onSettingsSaved={() => setSettingsVersion((v) => v + 1)} />
           )}
         </main>
+
+        {/* شریتی خوارەوەی خێرا تایبەت بە مۆبایل (Mobile Bottom Navigation) */}
+        <nav className="lg:hidden h-14 bg-slate-900 border-t border-slate-800 grid grid-cols-5 shrink-0 z-20 px-1">
+          {mobileQuickTabs.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
+                  isActive ? 'text-indigo-400' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-400 hover:text-slate-200 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+            <span>زیاتر</span>
+          </button>
+        </nav>
       </div>
 
       {/* مۆداڵی سکانکردنی خێرای بارکۆد و IMEI */}
@@ -190,6 +238,11 @@ const MainLayout: React.FC = () => {
 };
 
 export default function App() {
+  const isStorefront = typeof window !== 'undefined' && window.location.pathname.startsWith('/shop');
+  if (isStorefront) {
+    return <ShopView />;
+  }
+
   return (
     <AuthProvider>
       <MainLayout />

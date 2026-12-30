@@ -119,19 +119,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-950 text-slate-100">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 sm:space-y-5 bg-slate-950 text-slate-100">
       {/* هێڵی سەرەوە: بەخێرهاتن و کورتەڕێیەکان */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
         <div>
-          <h2 className="text-xl font-black text-white">داشبۆردی سەرەکی دوکانی روئیا</h2>
+          <h2 className="text-lg sm:text-xl font-black text-white">داشبۆردی سەرەکی دوکانی روئیا</h2>
           <p className="text-xs text-slate-400 mt-0.5">پوختەی فرۆشتن، کاتی قیست و قەرزەکان، و قازانجی دوکان بە وردی</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2">
           <button
             type="button"
             onClick={() => onNavigateTab('pos', 'فرۆشتنی نوێ (POS)')}
-            className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/20 flex items-center gap-1.5 transition-all"
+            className="px-3.5 sm:px-4 py-2.5 sm:py-2 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" />
             <span>فرۆشتنی نوێ (POS)</span>
@@ -139,7 +139,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
           <button
             type="button"
             onClick={() => onNavigateTab('inventory', 'کۆگا و مۆبایلەکان')}
-            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold border border-slate-700 transition-colors"
+            className="px-3.5 py-2.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold border border-slate-700 transition-colors text-center whitespace-nowrap"
           >
             زیادکردنی کاڵا
           </button>
@@ -192,21 +192,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
       )}
 
       {/* کارتی ئامارە سەرەکییەکان (Key Metrics) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* فرۆشتنی ئەمڕۆ */}
-        <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
-            <span>فرۆشتنی ئەمڕۆ</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
+        <div className="bg-slate-900 border border-slate-800 p-3 sm:p-4 rounded-2xl relative overflow-hidden">
+          <div className="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium mb-2 gap-1">
+            <span className="truncate">فرۆشتنی ئەمڕۆ</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+              <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-white font-mono ltr-num">
+          <div className="text-xl sm:text-2xl font-black text-white font-mono ltr-num">
             ${today.total_amount?.toLocaleString() || 0}
           </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
+          <div className="mt-2 text-[10px] sm:text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-1">
             <span>کاش: ${today.cash_total || 0}</span>
-            <span>قیست: ${today.installment_total || 0}</span>
             <span>ژمارە: {today.count || 0}</span>
           </div>
         </div>
@@ -214,57 +213,57 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         {/* قیستە چالاکەکان */}
         <div
           onClick={() => onNavigateTab('installments')}
-          className="bg-slate-900 border border-slate-800 hover:border-sky-500/40 p-4 rounded-2xl relative overflow-hidden cursor-pointer transition-colors"
+          className="bg-slate-900 border border-slate-800 hover:border-sky-500/40 p-3 sm:p-4 rounded-2xl relative overflow-hidden cursor-pointer transition-colors"
         >
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
-            <span>قیستە چالاکەکان</span>
-            <div className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
-              <CalendarCheck className="w-4 h-4" />
+          <div className="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium mb-2 gap-1">
+            <span className="truncate">قیستە چالاکەکان</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+              <CalendarCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-white font-mono ltr-num">
+          <div className="text-xl sm:text-2xl font-black text-white font-mono ltr-num">
             ${stats.activeInstallments?.total_remaining?.toLocaleString() || 0}
           </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>بڕی ماوەی لای کڕیاران</span>
-            <span className="font-bold text-sky-400">{stats.activeInstallments?.active_count || 0} گرێبەست</span>
+          <div className="mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
+            <span className="truncate">لای کڕیاران</span>
+            <span className="font-bold text-sky-400 shrink-0">{stats.activeInstallments?.active_count || 0} گرێبەست</span>
           </div>
         </div>
 
         {/* قەرزی کڕیاران */}
         <div
           onClick={() => onNavigateTab('debts')}
-          className="bg-slate-900 border border-slate-800 hover:border-rose-500/40 p-4 rounded-2xl relative overflow-hidden cursor-pointer transition-colors"
+          className="bg-slate-900 border border-slate-800 hover:border-rose-500/40 p-3 sm:p-4 rounded-2xl relative overflow-hidden cursor-pointer transition-colors"
         >
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
-            <span>قەرزی لای کڕیاران</span>
-            <div className="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center">
-              <CreditCard className="w-4 h-4" />
+          <div className="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium mb-2 gap-1">
+            <span className="truncate">قەرزی کڕیاران</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+              <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-white font-mono ltr-num">
+          <div className="text-xl sm:text-2xl font-black text-white font-mono ltr-num">
             ${stats.totalCustomerDebts?.toLocaleString() || 0}
           </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>کۆی قەرزی ئاسایی نەدراوە</span>
-            <span className="font-bold text-rose-400">{stats.activeDebtsCount || 0} قەرز</span>
+          <div className="mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
+            <span className="truncate">قەرزی نەدراوە</span>
+            <span className="font-bold text-rose-400 shrink-0">{stats.activeDebtsCount || 0} قەرز</span>
           </div>
         </div>
 
         {/* قازانجی پوختەی ئەم مانگە */}
-        <div className="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-800/40 p-4 rounded-2xl relative overflow-hidden">
-          <div className="flex items-center justify-between text-emerald-400 text-xs font-semibold mb-2">
-            <span>قازانجی پوختەی مانگ (Net)</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
-              <DollarSign className="w-4 h-4" />
+        <div className="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-800/40 p-3 sm:p-4 rounded-2xl relative overflow-hidden">
+          <div className="flex items-center justify-between text-emerald-400 text-[11px] sm:text-xs font-semibold mb-2 gap-1">
+            <span className="truncate">قازانجی مانگ</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+              <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-emerald-400 font-mono ltr-num">
+          <div className="text-xl sm:text-2xl font-black text-emerald-400 font-mono ltr-num">
             ${fin.netProfit?.toLocaleString() || 0}
           </div>
-          <div className="mt-2 text-[11px] text-emerald-300/80 flex items-center justify-between">
-            <span>قازانجی فرۆش: ${fin.grossProfit || 0}</span>
-            <span>مەساریف: -${fin.monthExpensesUsd || 0}</span>
+          <div className="mt-2 text-[10px] sm:text-[11px] text-emerald-300/80 flex flex-wrap items-center justify-between gap-1">
+            <span>فرۆش: ${fin.grossProfit || 0}</span>
+            <span>خەرجی: -${fin.monthExpensesUsd || 0}</span>
           </div>
         </div>
       </div>
@@ -401,7 +400,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             <button
               type="button"
               onClick={() => onNavigateTab('inventory', 'کۆگا و مۆبایلەکان')}
-              className="text-xs text-amber-400 hover:text-amber-300 font-medium transition-colors"
+              className="text-xs text-amber-400 hover:text-amber-300 font-medium transition-colors whitespace-nowrap shrink-0"
             >
               بەشی کۆگا
             </button>

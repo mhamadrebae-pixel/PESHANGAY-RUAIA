@@ -16,7 +16,9 @@ import {
   Clock,
   FileText,
   Truck,
-  X
+  X,
+  Store,
+  ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { TabType } from '../types';
@@ -138,8 +140,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
       <aside
-        className={`fixed lg:static inset-y-0 right-0 w-64 bg-slate-900 border-l border-slate-800 text-slate-100 flex flex-col h-screen select-none shadow-2xl shrink-0 z-50 lg:z-30 transition-transform duration-200 ${
-          isOpenMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
+        className={`fixed lg:static inset-y-0 right-0 w-72 lg:w-64 bg-slate-900 border-l border-slate-800 text-slate-100 flex flex-col h-[100dvh] select-none shadow-2xl shrink-0 z-50 lg:z-30 transition-transform duration-200 ${
+          isOpenMobile ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none lg:translate-x-0 lg:pointer-events-auto'
         }`}
       >
       {/* ناوی دوکان و لۆگۆ بە ستایلی پڕۆفیشناڵ */}
@@ -160,10 +162,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg"
+          className="lg:hidden p-2.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl shrink-0"
           title="داخستن"
         >
-          <X className="w-4 h-4" />
+          <X className="w-5 h-5" />
         </button>
       </div>
 
@@ -177,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => handleSelect(item.id)}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-right ${
+              className={`w-full flex items-center justify-between px-3 py-3 lg:py-2.5 rounded-xl text-xs font-bold transition-all text-right ${
                 isActive
                   ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-lg shadow-indigo-600/30'
                   : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
@@ -195,6 +197,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           );
         })}
+        {/* بەستەری ڕاستەوخۆ بۆ فرۆشگای ئۆنڵاینی کڕیاران */}
+        <div className="pt-2 mt-2 border-t border-slate-800/80">
+          <a
+            href="/shop"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition-all"
+          >
+            <div className="flex items-center gap-2.5">
+              <Store className="w-4 h-4 text-emerald-400" />
+              <span>فرۆشگای ئۆنڵاین (/shop)</span>
+            </div>
+            <ExternalLink className="w-3.5 h-3.5 opacity-75" />
+          </a>
+        </div>
       </nav>
 
       {/* کارتی ئاگاداری قیستەکان یان کەمی کۆگا لە خوارەوە */}
@@ -244,7 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={logout}
-          className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+          className="p-2.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
           title="دەرچوون لە سیستەم"
         >
           <LogOut className="w-4 h-4" />

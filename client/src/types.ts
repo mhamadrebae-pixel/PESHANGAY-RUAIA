@@ -31,6 +31,7 @@ export interface Product {
   stock_quantity: number;
   min_stock_alert: number;
   notes?: string;
+  image_url?: string;
   created_at?: string;
 }
 

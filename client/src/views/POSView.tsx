@@ -17,6 +17,7 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  ShoppingCart,
 } from 'lucide-react';
 
 interface POSViewProps {
@@ -69,7 +70,8 @@ export const POSView: React.FC<POSViewProps> = ({
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [exchangeRate, setExchangeRate] = useState<number>(153000);
 
-  // فلتەرەکان
+  // فلتەرەکان و تابی مۆبایل
+  const [mobilePane, setMobilePane] = useState<'catalog' | 'cart'>('catalog');
   const [selectedCatId, setSelectedCatId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [barcodeInput, setBarcodeInput] = useState('');
@@ -496,6 +498,7 @@ export const POSView: React.FC<POSViewProps> = ({
         setInstallmentCustomPrice(0);
         setShowSchedulePreview(false);
         setSaleType('cash');
+        setMobilePane('catalog');
         loadInitialData();
       }
     } catch (err: any) {
@@ -517,21 +520,60 @@ export const POSView: React.FC<POSViewProps> = ({
 
   const installmentProfit = Math.max(0, Math.round((finalTotal - subtotal) * 100) / 100);
 
+  const totalCartItemsCount = cart.reduce((s, it) => s + it.quantity, 0);
+
   return (
     <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden bg-slate-950 text-slate-100">
+      {/* تابی گۆڕینی خێرای مۆبایل: کەتەلۆگی کاڵاکان vs سەبەتە و پارەدان */}
+      <div className="lg:hidden p-2 bg-slate-900 border-b border-slate-800 grid grid-cols-2 gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobilePane('catalog')}
+          className={`py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-colors ${
+            mobilePane === 'catalog'
+              ? 'bg-indigo-600 text-white shadow-md'
+              : 'bg-slate-950 text-slate-400 border border-slate-800'
+          }`}
+        >
+          <Package className="w-4 h-4 shrink-0" />
+          <span>کاڵاکان ({filteredProducts.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePane('cart')}
+          className={`py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-colors ${
+            mobilePane === 'cart'
+              ? 'bg-emerald-600 text-white shadow-md'
+              : 'bg-slate-950 text-slate-400 border border-slate-800'
+          }`}
+        >
+          <ShoppingCart className="w-4 h-4 shrink-0" />
+          <span>سەبەتە ({totalCartItemsCount})</span>
+          {finalTotal > 0 && (
+            <span className="font-mono text-[11px] bg-black/25 px-1.5 py-0.5 rounded ltr-num">
+              ${finalTotal}
+            </span>
+          )}
+        </button>
+      </div>
+
       {/* بەشی ڕاست (کەتەلۆگ و گەڕان و پۆلێنەکان) */}
-      <div className="flex-1 flex flex-col border-l border-slate-800/80 overflow-hidden">
-        <div className="p-3 bg-slate-900 border-b border-slate-800 flex items-center gap-2">
-          <form onSubmit={handleBarcodeSubmit} className="relative flex-1 max-w-sm">
+      <div
+        className={`flex-1 flex-col border-l border-slate-800/80 overflow-hidden min-h-0 ${
+          mobilePane === 'catalog' ? 'flex' : 'hidden lg:flex'
+        }`}
+      >
+        <div className="p-2.5 sm:p-3 bg-slate-900 border-b border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <form onSubmit={handleBarcodeSubmit} className="relative flex-1 sm:max-w-sm">
             <input
               ref={barcodeInputRef}
               type="text"
               value={barcodeInput}
               onChange={(e) => setBarcodeInput(e.target.value)}
-              placeholder="سکانکردنی بارکۆد یان IMEI + Enter..."
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
+              placeholder="سکانکردنی بارکۆد یان IMEI..."
+              className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
             />
-            <Barcode className="w-4 h-4 text-sky-400 absolute left-3 top-2.5" />
+            <Barcode className="w-4 h-4 text-sky-400 absolute left-3 top-3 sm:top-2.5" />
           </form>
 
           <div className="relative flex-1">
@@ -540,9 +582,9 @@ export const POSView: React.FC<POSViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="گەڕان بە ناوی مۆبایل یان کەلوپەل..."
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
             />
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3 sm:top-2.5" />
           </div>
         </div>
 
@@ -649,10 +691,28 @@ export const POSView: React.FC<POSViewProps> = ({
             })
           )}
         </div>
+
+        {/* شریتی خێرای چوونە سەر سەبەتە لە مۆبایل کاتێک کاڵا زیادکراوە */}
+        {cart.length > 0 && (
+          <div className="lg:hidden p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobilePane('cart')}
+              className="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-xs font-black flex items-center justify-between shadow-lg"
+            >
+              <span>تەواوکردنی فرۆشتن ({totalCartItemsCount} کاڵا)</span>
+              <span className="font-mono ltr-num">${finalTotal} ←</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* بەشی چەپ (سەبەتەی فرۆشتن و دارایی) */}
-      <div className="w-full lg:w-[450px] bg-slate-900 flex flex-col justify-between shrink-0 shadow-xl overflow-hidden border-t lg:border-t-0 border-slate-800">
+      <div
+        className={`w-full lg:w-[450px] flex-1 lg:flex-none bg-slate-900 flex-col justify-between shrink-0 shadow-xl overflow-y-auto lg:overflow-hidden min-h-0 ${
+          mobilePane === 'cart' ? 'flex' : 'hidden lg:flex'
+        }`}
+      >
         {/* هەڵبژاردنی جۆری فرۆش */}
         <div className="p-3 border-b border-slate-800 bg-slate-850 shrink-0">
           <div className="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl">
@@ -724,7 +784,7 @@ export const POSView: React.FC<POSViewProps> = ({
         </div>
 
         {/* لیستی کاڵاکانی ناو سەبەتە */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2 min-h-[110px]">
+        <div className="lg:flex-1 lg:overflow-y-auto p-3 space-y-2 min-h-[100px]">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-slate-500 text-center py-8">
               <Package className="w-9 h-9 mb-2 opacity-30" />
@@ -795,7 +855,7 @@ export const POSView: React.FC<POSViewProps> = ({
         </div>
 
         {/* بەشی حسابات و ڕێکخستنی وردی قیست و قەرز */}
-        <div className="p-3.5 bg-slate-950 border-t border-slate-800 space-y-2.5 max-h-[62vh] overflow-y-auto shrink-0">
+        <div className="p-3.5 bg-slate-950 border-t border-slate-800 space-y-2.5 lg:max-h-[62vh] lg:overflow-y-auto shrink-0">
           {/* پانێڵی وردی قیست */}
           {saleType === 'installment' && (
             <div className="bg-indigo-950/35 border border-indigo-700/40 rounded-xl p-3 space-y-2.5 text-xs">
@@ -952,22 +1012,22 @@ export const POSView: React.FC<POSViewProps> = ({
                 )}
 
                 {/* بەرواری یەکەم قیست */}
-                <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1">
                   <label className="text-[11px] text-slate-300 flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+                    <Calendar className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                     <span>بەرواری یەکەم قیست:</span>
                   </label>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <input
                       type="date"
                       value={firstDueDate}
                       onChange={(e) => setFirstDueDate(e.target.value)}
-                      className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white"
+                      className="flex-1 sm:flex-none bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white"
                     />
                     <button
                       type="button"
                       onClick={() => setFirstDueDate(getFirstOfNextMonth())}
-                      className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-[10px] text-indigo-300 rounded-lg font-bold"
+                      className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-[11px] text-indigo-300 rounded-lg font-bold whitespace-nowrap shrink-0"
                       title="سەرەتای مانگی داهاتوو"
                     >
                       ١ی مانگ

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Smartphone, Lock, User, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Smartphone, Lock, User, AlertCircle, ArrowLeft, Store } from 'lucide-react';
 
 export const LoginView: React.FC = () => {
   const { login } = useAuth();
@@ -89,6 +89,16 @@ export const LoginView: React.FC = () => {
             <ArrowLeft className="w-4 h-4" />
           </button>
         </form>
+
+        <div className="mt-6 pt-5 border-t border-slate-800/80 text-center">
+          <a
+            href="/shop"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-xs font-bold transition-colors whitespace-nowrap"
+          >
+            <Store className="w-4 h-4 shrink-0" />
+            <span>فرۆشگای ئۆنڵاینی کڕیاران</span>
+          </a>
+        </div>
       </div>
     </div>
   );

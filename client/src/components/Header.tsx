@@ -40,7 +40,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [alerts, setAlerts] = useState<any[]>([]);
   const [showAlertsDropdown, setShowAlertsDropdown] = useState(false);
 
-  // کاتژمێری ڕاستەوخۆ بە چرکەکانەوە
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
@@ -101,46 +100,46 @@ export const Header: React.FC<HeaderProps> = ({
   const todayCount = stats?.today?.count || 0;
 
   return (
-    <header className="min-h-16 bg-slate-900 border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow-md text-slate-100 select-none z-20 shrink-0">
-      {/* لای ڕاست لە RTL: دوگمەی مینیوی مۆبایل + ئاماری فرۆشی ئەمڕۆ و نرخی دۆلار و سکانەر */}
-      <div className="flex flex-wrap items-center gap-2">
+    <header className="h-14 lg:h-16 bg-slate-900 border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between gap-2 shadow-md text-slate-100 select-none z-20 shrink-0">
+      {/* لای ڕاست: مینیوی مۆبایل + فرۆشی ئەمڕۆ + نرخی دۆلار */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700"
+          className="lg:hidden w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0"
           title="لیستی بەشەکان"
         >
-          <Menu className="w-4 h-4" />
+          <Menu className="w-5 h-5" />
         </button>
+
         {/* فرۆشی ئەمڕۆ */}
-        <div className="bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-sm">
-          <TrendingUp className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span className="text-xs text-slate-400 font-semibold hidden sm:inline">فرۆشی ئەمڕۆ:</span>
-          <span className="text-sm font-black text-white font-mono ltr-num">
+        <div className="bg-slate-800/80 border border-slate-700/60 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm shrink-0">
+          <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
+          <span className="text-xs text-slate-400 font-semibold hidden md:inline">فرۆشی ئەمڕۆ:</span>
+          <span className="text-xs sm:text-sm font-black text-white font-mono ltr-num">
             ${todayAmount.toLocaleString()}
           </span>
-          <span className="text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.5 rounded-md font-bold">
+          <span className="hidden sm:inline text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.5 rounded-md font-bold">
             {todayCount} پسوولە
           </span>
         </div>
 
         {/* نرخی دۆلار */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center">
           {isEditingRate && isAdmin ? (
-            <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-indigo-500 shadow-md">
-              <span className="text-xs text-slate-400 font-medium px-1 ltr-num">$100 =</span>
+            <div className="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-indigo-500 shadow-md">
               <input
                 type="number"
                 value={tempRate}
                 onChange={(e) => setTempRate(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSaveRate()}
-                className="w-24 px-2 py-0.5 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none text-center font-mono"
+                className="w-20 sm:w-24 px-2 py-1 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none text-center font-mono"
                 autoFocus
               />
               <button
                 type="button"
                 onClick={handleSaveRate}
-                className="p-1 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors"
+                className="p-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors"
                 title="پاشەکەوتکردن"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -155,33 +154,34 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsEditingRate(true);
               }}
               title={isAdmin ? 'کلیک بکە بۆ گۆڕینی نرخی دۆلار بە دینار' : 'نرخی ڕۆژی دۆلار'}
-              className={`flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/70 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+              className={`flex items-center gap-1 bg-slate-800/80 border border-slate-700/70 text-slate-200 px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-colors ${
                 isAdmin ? 'hover:bg-slate-800 cursor-pointer' : 'cursor-default'
               }`}
             >
               <DollarSign className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="ltr-num font-mono">$100 = {Number(exchangeRate).toLocaleString()}</span>
-              {isAdmin && <RefreshCw className="w-3 h-3 text-slate-400" />}
+              <span className="ltr-num font-mono hidden sm:inline">$100 = {Number(exchangeRate).toLocaleString()}</span>
+              <span className="ltr-num font-mono sm:hidden">{Math.round(Number(exchangeRate) / 1000)}k</span>
+              {isAdmin && <RefreshCw className="w-3 h-3 text-slate-400 hidden sm:inline" />}
             </button>
           )}
         </div>
+      </div>
 
-        {/* دوگمەی بارکۆد سکانەری خێرا */}
+      {/* لای چەپ: سکانەر + کاتژمێر (دێسکتۆپ) + ئاگاداری + کارمەند */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        {/* دوگمەی سکانەری خێرا */}
         <button
           type="button"
           onClick={onOpenScanModal}
-          className="flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 text-sky-300 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors"
+          className="h-10 sm:h-auto flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 text-sky-300 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors"
           title="سکانکردنی خێرای بارکۆد یان IMEI (F2)"
         >
           <Barcode className="w-4 h-4 text-sky-400 shrink-0" />
-          <span>سکانەر (F2)</span>
+          <span className="hidden sm:inline">سکانەر (F2)</span>
         </button>
-      </div>
 
-      {/* لای چەپ لە RTL: کاتژمێر، ئاگادارییەکان، فولسکرین و دۆخی کارمەند */}
-      <div className="flex items-center gap-2.5">
-        {/* بەروار و کاتژمێر بە چرکەکانەوە */}
-        <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-400 font-medium border-l border-slate-800 pl-3">
+        {/* بەروار و کاتژمێر (تەنها لە تابلێت و کۆمپیوتەر) */}
+        <div className="hidden xl:flex items-center gap-2.5 text-xs text-slate-400 font-medium border-l border-slate-800 pl-3">
           <div className="flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5 text-slate-500" />
             <span className="font-mono ltr-num">
@@ -199,7 +199,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setShowAlertsDropdown(!showAlertsDropdown)}
-            className="relative p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 transition-colors"
+            className="relative w-10 h-10 sm:w-auto sm:h-auto sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 transition-colors flex items-center justify-center"
             title="ئاگاداری قیستە نزیک و دواکەوتووەکان"
           >
             <Bell className="w-4 h-4" />
@@ -213,7 +213,7 @@ export const Header: React.FC<HeaderProps> = ({
           {showAlertsDropdown && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowAlertsDropdown(false)} />
-              <div className="absolute left-0 top-full mt-2 w-80 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-right">
+              <div className="fixed sm:absolute left-2 right-2 sm:right-auto sm:left-0 top-16 sm:top-full sm:mt-2 sm:w-80 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-right">
                 <div className="p-3 border-b border-slate-700 flex items-center justify-between bg-slate-850">
                   <span className="text-xs font-bold text-white">ئاگاداری قیستەکان</span>
                   <span className="text-[10px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full font-bold">
@@ -235,7 +235,7 @@ export const Header: React.FC<HeaderProps> = ({
                       >
                         <div className="flex items-center justify-between text-xs font-bold text-white mb-0.5">
                           <span>{al.customer_name}</span>
-                          <span className="text-emerald-400 font-mono ltr-num">${al.amount}</span>
+                          <span className="text-emerald-400 font-mono ltr-num">${al.remaining_for_month ?? al.amount}</span>
                         </div>
                         <div className="text-[11px] text-slate-400 flex justify-between">
                           <span>ئامێر: {al.product_name}</span>
@@ -250,18 +250,18 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* دوگمەی Fullscreen */}
+        {/* دوگمەی Fullscreen (تەنها بۆ دێسکتۆپ) */}
         <button
           type="button"
           onClick={toggleFullScreen}
-          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 transition-colors"
+          className="hidden sm:flex p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 transition-colors"
           title="شاشەی تەواو (Fullscreen)"
         >
           <Maximize2 className="w-4 h-4" />
         </button>
 
-        {/* دۆخی کارمەند */}
-        <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl text-emerald-400 text-xs font-bold">
+        {/* دۆخی کارمەند (لە دێسکتۆپ؛ لە مۆبایل لەناو سایبارە) */}
+        <div className="hidden md:flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl text-emerald-400 text-xs font-bold">
           <UserCheck className="w-3.5 h-3.5 shrink-0" />
           <span className="max-w-[110px] truncate">{user?.name || 'کاشێر'}</span>
         </div>

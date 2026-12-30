@@ -194,9 +194,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-6 bg-slate-950 text-slate-100 max-w-5xl mx-auto">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-5 sm:space-y-6 bg-slate-950 text-slate-100 max-w-5xl mx-auto w-full">
       <div className="pb-2 border-b border-slate-800">
-        <h2 className="text-xl font-black text-white">ڕێکخستنە گشتییەکان، باکئەپ و بەکارهێنەران</h2>
+        <h2 className="text-lg sm:text-xl font-black text-white">ڕێکخستنە گشتییەکان، باکئەپ و بەکارهێنەران</h2>
         <p className="text-xs text-slate-400 mt-0.5">
           ناونیشانی فەرمی دوکانی روئیا، نرخی دۆلار، پاراستنی داتابەیس (Backup)، گۆڕینی تێپەڕەوشە و دەسەڵاتەکان
         </p>
@@ -211,7 +211,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
       {/* بەشی پاراستنی داتابەیس و باکئەپ (تەنها بۆ ئەدمین) */}
       {isAdmin && (
-        <div className="bg-gradient-to-l from-indigo-950/60 to-slate-900 border border-indigo-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-gradient-to-l from-indigo-950/60 to-slate-900 border border-indigo-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-black text-white flex items-center gap-2">
               <Database className="w-4 h-4 text-sky-400 shrink-0" />
@@ -221,13 +221,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               ڕۆژانە بە یەک کلیک کۆپییەکی سەلامەت لە هەموو فرۆشتن، قیست، قەرز، کۆگا و ئەرشیف بگرە و لەسەر فلاش یان Google Drive بیپارێزە.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="w-full sm:w-auto grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
             {cloudStatus?.enabled && (
               <button
                 type="button"
                 disabled={syncingCloud}
                 onClick={handleManualCloudSync}
-                className="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-lg shadow-sky-600/20"
+                className="px-3.5 py-2.5 sm:py-2 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-lg shadow-sky-600/20"
               >
                 {syncingCloud ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Cloud className="w-4 h-4" />}
                 <span>هاوکاتکردن لەگەڵ کڵاود</span>
@@ -237,7 +237,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               type="button"
               disabled={backupBusy}
               onClick={handleLocalBackup}
-              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-100 border border-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2.5 sm:py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-100 border border-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
             >
               <HardDrive className="w-4 h-4 text-amber-400" />
               <span>پاشەکەوت لە فۆڵدەر</span>
@@ -246,7 +246,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               type="button"
               disabled={backupBusy}
               onClick={handleDownloadBackup}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-lg shadow-emerald-600/20"
+              className="px-4 py-2.5 sm:py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-lg shadow-emerald-600/20"
             >
               <Download className="w-4 h-4" />
               <span>دابەزاندنی فایل (.db)</span>
@@ -510,16 +510,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             {users.map((u) => (
               <div
                 key={u.id}
-                className={`p-3 bg-slate-950 border border-slate-800/80 rounded-xl flex items-center justify-between text-xs ${
+                className={`p-3 bg-slate-950 border border-slate-800/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
                   u.is_active === 0 ? 'opacity-50' : ''
                 }`}
               >
-                <div>
-                  <span className="font-bold text-white ml-2">{u.name}</span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                  <span className="font-bold text-white">{u.name}</span>
                   <span className="font-mono text-slate-400 text-[11px]">({u.username})</span>
-                  {u.phone && <span className="font-mono text-slate-500 text-[11px] mr-2">• {u.phone}</span>}
+                  {u.phone && <span className="font-mono text-slate-500 text-[11px] ltr-num">• {u.phone}</span>}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                   <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     u.role === 'admin' ? 'bg-purple-500/20 text-purple-300' : 'bg-slate-800 text-slate-300'
                   }`}>
@@ -529,7 +529,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                     <button
                       type="button"
                       onClick={() => handleToggleUserActive(u)}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-colors ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-colors ${
                         u.is_active === 0
                           ? 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'
                           : 'bg-rose-500/15 text-rose-400 hover:bg-rose-500/25'

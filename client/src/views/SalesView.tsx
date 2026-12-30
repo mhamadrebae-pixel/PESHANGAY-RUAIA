@@ -88,11 +88,11 @@ export const SalesView: React.FC<SalesViewProps> = ({ onViewReceipt, onSaleUpdat
   const totalRemaining = activeSales.reduce((sum, s) => sum + (s.remaining_amount || 0), 0);
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-950 text-slate-100">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-950 text-slate-100">
       {/* هێڵی سەرەوە */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
         <div>
-          <h2 className="text-xl font-black text-white">تۆماری پسوولە و فرۆشتنەکان (Invoices)</h2>
+          <h2 className="text-lg sm:text-xl font-black text-white">تۆماری پسوولە و فرۆشتنەکان</h2>
           <p className="text-xs text-slate-400 mt-0.5">
             بینینی هەموو پسوولەکانی کاش، قەرز، و قیست؛ دووبارە چاپکردنەوە و گەڕاندنەوەی کاڵا بۆ کۆگا
           </p>
@@ -101,7 +101,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ onViewReceipt, onSaleUpdat
         <button
           type="button"
           onClick={() => loadSales()}
-          className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+          className="px-3.5 py-2.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>نوێکردنەوە</span>
@@ -109,7 +109,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ onViewReceipt, onSaleUpdat
       </div>
 
       {/* کارتەکانی پوختە */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
         <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
           <span className="text-slate-400 block mb-1">ژمارەی پسوولە چالاکەکان</span>
           <span className="text-xl font-black text-white font-mono">{activeSales.length}</span>
@@ -129,22 +129,22 @@ export const SalesView: React.FC<SalesViewProps> = ({ onViewReceipt, onSaleUpdat
       </div>
 
       {/* فلتەرەکان */}
-      <div className="bg-slate-900 border border-slate-800 p-3 rounded-2xl flex flex-wrap items-center gap-2.5 text-xs">
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[220px]">
+      <div className="bg-slate-900 border border-slate-800 p-3 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 text-xs">
+        <form onSubmit={handleSearchSubmit} className="relative sm:col-span-2 lg:flex-1 lg:min-w-[220px]">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="گەڕان بە ژمارەی پسوولە، ناوی کڕیار، مۆبایل یان IMEI..."
-            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 pl-8 text-xs text-white focus:outline-none focus:border-indigo-500"
+            placeholder="گەڕان بە پسوولە، کڕیار، مۆبایل یان IMEI..."
+            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2.5 sm:py-2 pl-8 text-xs text-white focus:outline-none focus:border-indigo-500"
           />
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3 sm:top-2.5" />
         </form>
 
         <select
           value={saleType}
           onChange={(e) => setSaleType(e.target.value)}
-          className="bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none"
+          className="w-full lg:w-auto bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2.5 sm:py-2 text-xs text-slate-200 focus:outline-none"
         >
           <option value="">هەموو جۆرەکان</option>
           <option value="cash">کاش (Cash)</option>
@@ -152,21 +152,19 @@ export const SalesView: React.FC<SalesViewProps> = ({ onViewReceipt, onSaleUpdat
           <option value="installment">قیست (Installment)</option>
         </select>
 
-        <div className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-slate-500" />
+        <div className="grid grid-cols-2 gap-1.5 lg:flex lg:items-center">
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 font-mono"
+            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2 py-2 sm:py-1.5 text-xs text-slate-200 font-mono"
             title="لە بەرواری"
           />
-          <span className="text-slate-500">تا</span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 font-mono"
+            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2 py-2 sm:py-1.5 text-xs text-slate-200 font-mono"
             title="بۆ بەرواری"
           />
         </div>
@@ -181,15 +179,83 @@ export const SalesView: React.FC<SalesViewProps> = ({ onViewReceipt, onSaleUpdat
               setSearchQuery('');
               loadSales({ saleType: '', startDate: '', endDate: '', search: '' });
             }}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px]"
+            className="w-full lg:w-auto px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold"
           >
             پاککردنەوە
           </button>
         )}
       </div>
 
-      {/* خشتەی پسوولەکان */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      {/* کارتی پسوولەکان بۆ مۆبایل */}
+      <div className="md:hidden space-y-2.5">
+        {sales.length === 0 ? (
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">
+            هیچ پسوولەیەک نەدۆزرایەوە.
+          </div>
+        ) : (
+          sales.map((s) => {
+            const isCancelled = s.status === 'cancelled';
+            return (
+              <div
+                key={s.id}
+                className={`bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs ${isCancelled ? 'opacity-55' : ''}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-mono font-black text-indigo-400">{s.invoice_no}</div>
+                    <div className="font-bold text-white mt-0.5">{s.customer_name || 'کڕیاری کاش'}</div>
+                    <div className="text-[10px] text-slate-500 font-mono ltr-num">{s.created_at?.slice(0, 16)}</div>
+                  </div>
+                  <div className="text-left">
+                    <div className="text-sm font-black font-mono text-white ltr-num">${s.final_total}</div>
+                    <span className="text-[10px] text-slate-400">
+                      {s.sale_type === 'cash' ? 'کاش' : s.sale_type === 'debt' ? 'قەرز' : 'قیست'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 bg-slate-950/70 rounded-xl p-2 text-center">
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">دراو</span>
+                    <span className="font-mono font-bold text-emerald-400 ltr-num">${s.paid_amount}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">ماوە</span>
+                    <span className="font-mono font-bold text-rose-400 ltr-num">${s.remaining_amount}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onViewReceipt(s.id)}
+                    className="flex-1 py-2 bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 rounded-xl font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>بینین و چاپی پسوولە</span>
+                  </button>
+                  {isAdmin && !isCancelled && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCancellingSale(s);
+                        setCancelReason('');
+                      }}
+                      className="p-2 bg-rose-500/15 text-rose-400 rounded-xl"
+                      title="گەڕاندنەوە"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* خشتەی پسوولەکان (دێسکتۆپ) */}
+      <div className="hidden md:block bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-right text-xs">
             <thead className="bg-slate-850 text-slate-400 border-b border-slate-800 font-bold">

@@ -123,18 +123,18 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
   const todayStr = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-950 text-slate-100">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-950 text-slate-100">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
         <div>
-          <h2 className="text-xl font-black text-white">بەشی قەرزەکانی کڕیاران</h2>
+          <h2 className="text-lg sm:text-xl font-black text-white">بەشی قەرزەکانی کڕیاران</h2>
           <p className="text-xs text-slate-400 mt-0.5">بەڕێوەبردنی قەرزەکان، بەرواری دانەوە، مێژووی پارەدانە بەشەکییەکان و بیرخستنەوەی واتسئەپ</p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl text-xs font-semibold">
+        <div className="grid grid-cols-2 sm:flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl text-xs font-semibold">
           <button
             type="button"
             onClick={() => setStatusFilter('active')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`px-3 py-2 sm:py-1.5 rounded-lg transition-colors ${
               statusFilter === 'active' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -143,7 +143,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
           <button
             type="button"
             onClick={() => setStatusFilter('completed')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`px-3 py-2 sm:py-1.5 rounded-lg transition-colors ${
               statusFilter === 'completed' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -152,18 +152,108 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
         </div>
       </div>
 
-      <div className="relative max-w-md">
+      <div className="relative sm:max-w-md">
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="گەڕان بە ناوی کڕیار، مۆبایل یان ژمارەی پسوولە..."
-          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 pl-9 text-xs text-white focus:outline-none focus:border-indigo-500"
+          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white focus:outline-none focus:border-indigo-500"
         />
-        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3 sm:top-2.5" />
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      {/* کارتی قەرزەکان بۆ مۆبایل */}
+      <div className="md:hidden space-y-2.5">
+        {loading ? (
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">بارکردن...</div>
+        ) : filtered.length === 0 ? (
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">
+            هیچ قەرزێک نەدۆزرایەوە.
+          </div>
+        ) : (
+          filtered.map((d) => {
+            const isOverdue = d.status === 'active' && d.due_date && d.due_date < todayStr;
+            return (
+              <div
+                key={d.id}
+                className={`bg-slate-900 border rounded-2xl p-3.5 space-y-2.5 text-xs ${
+                  isOverdue ? 'border-rose-500/40 bg-rose-950/15' : 'border-slate-800'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-black text-white text-sm">{d.customer_name}</div>
+                    <div className="text-[11px] text-slate-400 font-mono ltr-num">{d.customer_phone}</div>
+                    <div className="text-[10px] text-indigo-400 font-mono mt-0.5">{d.invoice_no}</div>
+                  </div>
+                  <div className="text-left">
+                    <div className="text-sm font-black font-mono text-rose-400 ltr-num">${d.remaining_amount}</div>
+                    <div className="text-[10px] text-slate-500">ماوەی قەرز</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 bg-slate-950/70 rounded-xl p-2 text-center">
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">کۆی قەرز</span>
+                    <span className="font-mono font-bold text-slate-200 ltr-num">${d.total_debt}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">دراو</span>
+                    <span className="font-mono font-bold text-emerald-400 ltr-num">${d.paid_amount}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">وادە</span>
+                    <span className={`font-mono text-[10px] ltr-num ${isOverdue ? 'text-rose-400 font-bold' : 'text-slate-300'}`}>
+                      {d.due_date || 'بێ وادە'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {d.status === 'active' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPay(d)}
+                        className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold"
+                      >
+                        دانەوەی قەرز
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleWhatsAppReminder(d)}
+                        className="p-2 bg-emerald-500/15 text-emerald-400 rounded-xl"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleOpenHistory(d)}
+                    className="p-2 bg-slate-800 text-sky-300 rounded-xl"
+                    title="مێژووی پارەدان"
+                  >
+                    <History className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onViewReceipt(d.sale_id)}
+                    className="p-2 bg-slate-800 text-slate-300 rounded-xl"
+                    title="پسوولە"
+                  >
+                    <FileText className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* خشتەی قەرزەکان (دێسکتۆپ) */}
+      <div className="hidden md:block bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-right text-xs">
             <thead className="bg-slate-850 text-slate-400 border-b border-slate-800 font-bold">

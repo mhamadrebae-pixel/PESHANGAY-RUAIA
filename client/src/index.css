@@ -5,10 +5,19 @@
   --color-slate-750: #283548;
 }
 
-.ltr-num {
-  direction: ltr;
-  unicode-bidi: isolate;
-  display: inline-block;
+@layer components {
+  .ltr-num {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @layer base {
