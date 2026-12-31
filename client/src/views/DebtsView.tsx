@@ -160,7 +160,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
           placeholder="گەڕان بە ناوی کڕیار، مۆبایل یان ژمارەی پسوولە..."
           className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white focus:outline-none focus:border-indigo-500"
         />
-        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3 sm:top-2.5" />
+        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
 
       {/* کارتی قەرزەکان بۆ مۆبایل */}
@@ -223,7 +223,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
                       <button
                         type="button"
                         onClick={() => handleWhatsAppReminder(d)}
-                        className="p-2 bg-emerald-500/15 text-emerald-400 rounded-xl"
+                        className="p-2.5 bg-emerald-500/15 text-emerald-400 rounded-xl"
+                        title="واتسئەپ"
                       >
                         <MessageSquare className="w-4 h-4" />
                       </button>
@@ -232,18 +233,20 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenHistory(d)}
-                    className="p-2 bg-slate-800 text-sky-300 rounded-xl"
+                    className={`${d.status !== 'active' ? 'flex-1 py-2 px-3 flex items-center justify-center gap-1.5 font-bold' : 'p-2.5'} bg-slate-800 text-sky-300 rounded-xl`}
                     title="مێژووی پارەدان"
                   >
                     <History className="w-4 h-4" />
+                    {d.status !== 'active' && <span>مێژووی پارەدان</span>}
                   </button>
                   <button
                     type="button"
                     onClick={() => onViewReceipt(d.sale_id)}
-                    className="p-2 bg-slate-800 text-slate-300 rounded-xl"
+                    className={`${d.status !== 'active' ? 'flex-1 py-2 px-3 flex items-center justify-center gap-1.5 font-bold' : 'p-2.5'} bg-slate-800 text-slate-300 rounded-xl`}
                     title="پسوولە"
                   >
                     <FileText className="w-4 h-4" />
+                    {d.status !== 'active' && <span>پسوولە</span>}
                   </button>
                 </div>
               </div>
@@ -401,7 +404,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
       {/* مۆداڵی دانەوەی قەرز */}
       {showPayModal && selectedDebt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm max-h-[90dvh] overflow-y-auto p-5 shadow-2xl">
             <h3 className="text-sm font-black text-white mb-1">دانەوەی قەرزی کڕیار (تەواو یان بەشەکی)</h3>
             <p className="text-xs text-slate-400 mb-4">
               کڕیار: ({selectedDebt.customer_name}) | بڕی ماوە: <b className="text-rose-400">${selectedDebt.remaining_amount}</b>
@@ -456,7 +459,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({ onViewReceipt }) => {
       {/* مۆداڵی مێژووی پارەدانەکانی قەرز */}
       {historyDebt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 shadow-2xl">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
               <div>
                 <h3 className="text-sm font-black text-white">مێژووی پارەدانی قەرز ({historyDebt.customer_name})</h3>

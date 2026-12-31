@@ -48,11 +48,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   useEffect(() => {
     if (!product) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [product, onClose]);
 
   if (!product) return null;
@@ -83,7 +88,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-3xl rounded-3xl border shadow-2xl overflow-hidden max-h-[92vh] flex flex-col md:flex-row ${
+        className={`relative w-full max-w-3xl rounded-3xl border shadow-2xl overflow-y-auto md:overflow-hidden max-h-[92dvh] flex flex-col md:flex-row ${
           isDark
             ? 'bg-slate-900 border-slate-700/80 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'
@@ -93,10 +98,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className={`absolute top-3.5 left-3.5 z-20 p-2 rounded-full backdrop-blur-md transition-colors ${
+          aria-label="داخستن"
+          className={`absolute top-3.5 left-3.5 z-20 p-2.5 rounded-full backdrop-blur-md transition-colors ${
             isDark
-              ? 'bg-slate-950/70 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
-              : 'bg-white/85 hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm'
+              ? 'bg-slate-950/75 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
+              : 'bg-white/90 hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm'
           }`}
           title="داخستن"
         >
@@ -109,11 +115,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             product={product}
             theme={theme}
             size="modal"
-            className="w-full h-64 md:h-full min-h-[260px]"
+            className="w-full h-56 sm:h-64 md:h-full md:min-h-[280px]"
           />
 
           {/* تاگی پۆلێن و دۆخ */}
-          <div className="absolute top-3.5 right-3.5 flex flex-wrap gap-1.5">
+          <div className="absolute top-3.5 right-3.5 left-14 flex flex-wrap gap-1.5">
             {product.category_name && (
               <span
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md border ${
@@ -138,11 +144,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         </div>
 
         {/* وردەکاری و هەڵبژاردن */}
-        <div className="flex-1 p-5 sm:p-6 overflow-y-auto flex flex-col justify-between gap-5">
+        <div className="flex-1 p-5 sm:p-6 md:overflow-y-auto flex flex-col justify-between gap-5">
           <div className="space-y-4">
             <div>
               {product.brand && (
-                <div className="inline-flex items-center gap-1 text-[11px] font-extrabold tracking-widest uppercase text-indigo-500 mb-1">
+                <div className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-indigo-500 mb-1">
                   <Sparkles className="w-3 h-3" />
                   <span>{product.brand}</span>
                   {product.model && <span className="opacity-60">• {product.model}</span>}
@@ -205,8 +211,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                             : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
                         }`}
                       >
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold truncate">{formatVariantLabel(v)}</div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-bold leading-snug break-words">{formatVariantLabel(v)}</div>
                           <div className="flex items-center gap-2 mt-0.5 text-[10px] opacity-80">
                             <span className="font-mono ltr-num font-bold text-emerald-500">
                               {formatUsd(v.sell_price_usd)}
@@ -279,24 +285,26 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 >
                   <button
                     type="button"
+                    aria-label="کەمکردنەوەی ژمارە"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
                       isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-white text-slate-700'
                     }`}
                   >
-                    <Minus className="w-3.5 h-3.5" />
+                    <Minus className="w-4 h-4" />
                   </button>
                   <span className="w-8 text-center text-sm font-black font-mono ltr-num">
                     {quantity}
                   </span>
                   <button
                     type="button"
+                    aria-label="زیادکردنی ژمارە"
                     onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
                       isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-white text-slate-700'
                     }`}
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-4 h-4" />
                   </button>
                 </div>
               </div>

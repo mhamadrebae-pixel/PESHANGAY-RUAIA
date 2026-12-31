@@ -3,6 +3,7 @@
 @theme {
   --color-slate-850: #172033;
   --color-slate-750: #283548;
+  --font-sans: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', Tahoma, sans-serif;
 }
 
 @layer components {
@@ -10,6 +11,54 @@
     direction: ltr;
     unicode-bidi: isolate;
   }
+  span.ltr-num,
+  b.ltr-num {
+    display: inline-block;
+  }
+}
+
+/* ئەنیمەیشنی نەرم بۆ مۆداڵ و نۆتیفیکەیشنەکان (Tailwind v4 Compatible) */
+@keyframes ruyaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ruyaZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ruyaSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in.fade-in {
+  animation: ruyaFadeIn 0.16s ease-out both;
+}
+
+.animate-in.zoom-in-95 {
+  animation: ruyaZoomIn 0.18s ease-out both;
+}
+
+.animate-in.slide-in-from-top-3 {
+  animation: ruyaSlideDown 0.2s ease-out both;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -29,7 +78,6 @@
     font-family: var(--font-kurdish);
     direction: rtl;
     text-align: right;
-    user-select: none;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -50,43 +98,66 @@
   }
 }
 
-/* ستایلی تایبەتی شێوازی تابی Chrome */
-.chrome-tab {
-  position: relative;
-  transition: all 0.15s ease-in-out;
-}
-
-.chrome-tab.active {
-  z-index: 10;
-}
-
-/* چاکسازی بۆ چاپکردنی پسوولە و گرێبەست (Thermal & A4 Print Styling) */
+/* چاکسازی بۆ چاپکردنی پسوولە و گرێبەستی فرەپەڕە (Multi-page A4 & Thermal Print) */
 @media print {
   html, body {
     background: #ffffff !important;
+    color: #000000 !important;
     overflow: visible !important;
     height: auto !important;
+    width: auto !important;
   }
-  body * {
-    visibility: hidden !important;
+
+  .no-print {
+    display: none !important;
   }
-  #printable-receipt, #printable-receipt * {
-    visibility: visible !important;
+
+  .print-root-shell {
+    display: block !important;
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    background: #ffffff !important;
   }
+
+  .print-modal-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  .print-modal-card {
+    position: static !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .print-modal-body {
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
   #printable-receipt {
-    position: fixed !important;
-    left: 0 !important;
-    top: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 8mm !important;
+    padding: 4mm !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
   }
+
   @page {
-    margin: 4mm;
+    margin: 5mm;
   }
 }

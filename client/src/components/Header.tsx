@@ -199,8 +199,9 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setShowAlertsDropdown(!showAlertsDropdown)}
-            className="relative w-10 h-10 sm:w-auto sm:h-auto sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 transition-colors flex items-center justify-center"
+            className="relative z-50 w-10 h-10 sm:w-auto sm:h-auto sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 transition-colors flex items-center justify-center"
             title="ئاگاداری قیستە نزیک و دواکەوتووەکان"
+            aria-label="ئاگاداری قیستەکان"
           >
             <Bell className="w-4 h-4" />
             {alerts.length > 0 && (

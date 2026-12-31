@@ -82,7 +82,9 @@ export const AuditView: React.FC = () => {
     <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-950 text-slate-100">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
         <div>
-          <h2 className="text-lg sm:text-xl font-black text-white">ئەرشیفی وردی هەموو چالاکییەکانی دوکان (Audit Trail)</h2>
+          <h2 className="text-lg sm:text-xl font-black text-white">
+            ئەرشیفی وردی چالاکییەکانی دوکان <span className="ltr-num whitespace-nowrap text-slate-400 text-sm font-bold">(Audit Trail)</span>
+          </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             تۆماری تەواوەتی هەموو جوڵەیەک: کێ کردی، کەی کردی، چی فرۆشرا، کەی نرخ گۆڕدرا، و کێ قیستی وەرگرت
           </p>
@@ -305,7 +307,7 @@ export const AuditView: React.FC = () => {
                                   <span className="text-[11px] font-bold text-rose-400 block mb-1.5 font-sans">
                                     داتای پێشوو (Old Values):
                                   </span>
-                                  <pre dir="ltr" className="text-left text-slate-300 overflow-x-auto text-[11px] whitespace-pre-wrap">
+                                  <pre dir="ltr" className="text-left text-slate-300 overflow-x-auto text-[11px] whitespace-pre-wrap break-all">
                                     {safeFormatJson(log.old_values)}
                                   </pre>
                                 </div>
@@ -316,7 +318,7 @@ export const AuditView: React.FC = () => {
                                   <span className="text-[11px] font-bold text-emerald-400 block mb-1.5 font-sans">
                                     داتای نوێ یان تۆمارکراو (New Values):
                                   </span>
-                                  <pre dir="ltr" className="text-left text-slate-300 overflow-x-auto text-[11px] whitespace-pre-wrap">
+                                  <pre dir="ltr" className="text-left text-slate-300 overflow-x-auto text-[11px] whitespace-pre-wrap break-all">
                                     {safeFormatJson(log.new_values)}
                                   </pre>
                                 </div>

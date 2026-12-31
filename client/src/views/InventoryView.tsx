@@ -338,7 +338,7 @@ export const InventoryView: React.FC = () => {
               <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-bold text-white text-sm truncate">{p.name}</div>
+                    <div className="font-bold text-white text-sm leading-snug line-clamp-2">{p.name}</div>
                     <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5">
                       <span>{p.brand} {p.model || ''}</span>
                       <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -708,27 +708,35 @@ export const InventoryView: React.FC = () => {
 
       {/* مۆداڵی بەڕێوەبردنی IMEI مۆبایلەکان */}
       {showPhoneModal && selectedProductForPhones && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-100">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-4 sm:p-5 shadow-2xl flex flex-col max-h-[90dvh]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+        <div
+          onClick={() => setShowPhoneModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-100"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-4 sm:p-5 shadow-2xl flex flex-col max-h-[90dvh]"
+          >
+            <div className="flex items-start justify-between pb-3 border-b border-slate-800 mb-3 gap-2 shrink-0">
               <div className="min-w-0">
-                <h3 className="text-sm font-black text-white truncate">
-                  ئامێرە تۆمارکراوەکانی ({selectedProductForPhones.name}) بە IMEI
+                <h3 className="text-sm font-black text-white leading-snug">
+                  ئامێرەکانی {selectedProductForPhones.name}
                 </h3>
-                <p className="text-[11px] text-slate-400">کۆی ئامێرە بەردەستەکان لە مەخزەن: {phonesList.filter(p => p.status === 'in_stock').length}</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">کۆی ئامێرە بەردەستەکان لە مەخزەن: {phonesList.filter(p => p.status === 'in_stock').length}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPhoneModal(false)}
-                className="p-1.5 text-slate-400 hover:text-white shrink-0"
+                aria-label="داخستن"
+                className="p-1.5 text-slate-400 hover:text-white shrink-0 rounded-lg hover:bg-slate-800"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* فۆرمی زیادکردنی تاکە ئامێرێک بە هەموو وردەکارییەکان و ناونیشانی ڕوون */}
-            <form onSubmit={handleAddImei} className="p-3 bg-slate-950 border border-slate-800 rounded-xl mb-3 text-xs space-y-2.5 overflow-y-auto max-h-[52vh] sm:max-h-none">
-              <span className="font-bold text-sky-400 block">زیادکردنی ئامێری نوێ بۆ ئەم مۆدێلە (IMEI & Battery):</span>
+            <div className="flex-1 overflow-y-auto space-y-3 min-h-0">
+            <form onSubmit={handleAddImei} className="p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs space-y-2.5">
+              <span className="font-bold text-sky-400 block">زیادکردنی ئامێری نوێ بە IMEI و تەندروستی پاتری</span>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <div className="sm:col-span-2">
                   <label className="block text-[10px] text-slate-400 mb-1">کۆدی IMEI 1 (سەرەکی) *</label>
@@ -739,7 +747,7 @@ export const InventoryView: React.FC = () => {
                     value={imeiForm.imei_1}
                     onChange={(e) => setImeiForm({ ...imeiForm, imei_1: e.target.value })}
                     placeholder="35..."
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 font-mono text-right text-white"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 font-mono text-left text-white"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -750,7 +758,7 @@ export const InventoryView: React.FC = () => {
                     value={imeiForm.imei_2}
                     onChange={(e) => setImeiForm({ ...imeiForm, imei_2: e.target.value })}
                     placeholder="35..."
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 font-mono text-right text-white"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 font-mono text-left text-white"
                   />
                 </div>
                 <div>
@@ -826,7 +834,7 @@ export const InventoryView: React.FC = () => {
             </form>
 
             {/* لیستی ئامێرەکان */}
-            <div className="flex-1 overflow-y-auto space-y-2">
+            <div className="space-y-2">
               {phonesList.length === 0 ? (
                 <div className="p-8 text-center text-slate-500 text-xs">هیچ ئامێرێک بۆ ئەم مۆبایلە تۆمار نەکراوە.</div>
               ) : (
@@ -866,16 +874,17 @@ export const InventoryView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeletePhoneImei(ph.id)}
-                          className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded"
+                          className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg"
                           title="سڕینەوە لە کۆگا"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                     </div>
                   </div>
                 ))
               )}
+            </div>
             </div>
           </div>
         </div>
@@ -884,7 +893,7 @@ export const InventoryView: React.FC = () => {
       {/* مۆداڵی زیادکردنی پۆلێنی نوێ */}
       {showCategoryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm max-h-[90dvh] overflow-y-auto p-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
               <h3 className="text-sm font-black text-white">زیادکردنی پۆلێنی نوێ</h3>
               <button type="button" onClick={() => setShowCategoryModal(false)} className="p-1 text-slate-400 hover:text-white">
@@ -914,7 +923,7 @@ export const InventoryView: React.FC = () => {
                   <option value="phone">مۆبایل و تابلێت</option>
                 </select>
               </div>
-              <div className="flex justify-end space-x-reverse space-x-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
                 <button type="button" onClick={() => setShowCategoryModal(false)} className="px-4 py-1.5 bg-slate-800 text-slate-300 rounded-xl">
                   پاشگەزبوونەوە
                 </button>

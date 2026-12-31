@@ -18,6 +18,7 @@ router.get('/catalog', (req: Request, res: Response) => {
             'shop_phone_2',
             'shop_whatsapp',
             'shop_address',
+            'shop_location_url',
             'exchange_rate',
             'shop_tagline',
         ];
@@ -32,11 +33,14 @@ router.get('/catalog', (req: Request, res: Response) => {
             shop_phone_2: '',
             shop_whatsapp: '',
             shop_address: 'کوردستان',
+            shop_location_url: 'https://maps.app.goo.gl/1MstcfB8gqHTc9xS7',
             exchange_rate: '153000',
             shop_tagline: 'باشترین مۆبایل و ئێکسسواراتی ئەسڵی بە گەرەنتی و نرخی گونجاو',
         };
         for (const row of settingRows) {
-            shop[row.key] = row.value;
+            if (row.value !== undefined && row.value !== null && String(row.value).trim() !== '') {
+                shop[row.key] = row.value;
+            }
         }
 
         // ٢. پۆلێنەکان لەگەڵ ژمارەی کاڵا چالاکەکان

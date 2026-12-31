@@ -47,11 +47,26 @@ export const ScanModal: React.FC<ScanModalProps> = ({ isOpen, onClose, onAddToCa
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+    <div
+      onClick={onClose}
+      className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl"
+      >
         {/* سەرەوەی مۆداڵ */}
         <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div className="flex items-center gap-2">
@@ -77,10 +92,11 @@ export const ScanModal: React.FC<ScanModalProps> = ({ isOpen, onClose, onAddToCa
               <input
                 ref={inputRef}
                 type="text"
+                dir="ltr"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="بۆ نموونە: 35899... یان بارکۆدی کاڵا"
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 pl-14 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
+                placeholder="35899... / Barcode"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl pr-4 pl-20 py-2.5 text-sm text-white text-left placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
               />
               <button
                 type="submit"
@@ -123,7 +139,7 @@ export const ScanModal: React.FC<ScanModalProps> = ({ isOpen, onClose, onAddToCa
                 </div>
 
                 <div className="text-left">
-                  <div className="text-base font-black text-emerald-400">
+                  <div className="text-base font-black text-emerald-400 font-mono ltr-num">
                     ${result.item.sell_price_usd}
                   </div>
                   {result.item_type === 'phone' ? (
@@ -145,7 +161,7 @@ export const ScanModal: React.FC<ScanModalProps> = ({ isOpen, onClose, onAddToCa
                 <div className="mt-3 pt-3 border-t border-slate-700/60 grid grid-cols-2 gap-2 text-xs">
                   <div className="bg-slate-900/60 p-2 rounded-lg">
                     <span className="text-slate-400 text-[10px] block">IMEI 1:</span>
-                    <span className="font-mono text-slate-200">{result.item.imei_1}</span>
+                    <span className="font-mono text-slate-200 ltr-num break-all">{result.item.imei_1}</span>
                   </div>
                   <div className="bg-slate-900/60 p-2 rounded-lg">
                     <span className="text-slate-400 text-[10px] block">بیرگە / ڕەنگ:</span>

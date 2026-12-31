@@ -115,7 +115,7 @@ export const CustomersView: React.FC = () => {
           placeholder="گەڕان بە ناوی کڕیار، مۆبایل یان ناوی کەفیل..."
           className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white focus:outline-none focus:border-indigo-500"
         />
-        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3 sm:top-2.5" />
+        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
 
       {/* لیستی کارتی مۆبایل */}

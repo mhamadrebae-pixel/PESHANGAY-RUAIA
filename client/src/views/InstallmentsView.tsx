@@ -462,11 +462,12 @@ export const InstallmentsView: React.FC<InstallmentsViewProps> = ({ onViewReceip
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-white font-mono">مانگی {p.installment_number}</span>
+                        <span className="font-bold text-white">مانگی <span className="font-mono ltr-num">{p.installment_number}</span></span>
                         {isPaid ? (
                           <span className="inline-flex items-center gap-1 text-emerald-400 font-bold text-[11px]">
-                            <CheckCircle className="w-3.5 h-3.5" />
-                            دراوە ({p.paid_date?.slice(0, 10)})
+                            <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>دراوە</span>
+                            <span className="font-mono ltr-num">({p.paid_date?.slice(0, 10)})</span>
                           </span>
                         ) : isPartial ? (
                           <span className="inline-flex items-center gap-1 text-amber-300 font-bold text-[11px]">
@@ -480,28 +481,28 @@ export const InstallmentsView: React.FC<InstallmentsViewProps> = ({ onViewReceip
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-slate-400">وادە:</span>
                           {reschedulingPaymentId === p.id ? (
-                            <div className="flex items-center gap-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <input
                                 type="date"
                                 value={rescheduleDate}
                                 onChange={(e) => setRescheduleDate(e.target.value)}
-                                className="bg-slate-900 border border-indigo-500 rounded px-1.5 py-0.5 text-[11px] text-white"
+                                className="bg-slate-900 border border-indigo-500 rounded px-2 py-1 text-[11px] text-white"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleSaveReschedule(p.id)}
-                                className="px-2 py-0.5 bg-emerald-600 text-white rounded text-[10px] font-bold"
+                                className="px-2.5 py-1 bg-emerald-600 text-white rounded text-[11px] font-bold"
                               >
                                 پاشەکەوت
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setReschedulingPaymentId(null)}
-                                className="px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded text-[10px]"
+                                className="px-2 py-1 bg-slate-800 text-slate-300 rounded text-[11px]"
                               >
                                 ✕
                               </button>
@@ -518,21 +519,24 @@ export const InstallmentsView: React.FC<InstallmentsViewProps> = ({ onViewReceip
                                     setReschedulingPaymentId(p.id);
                                     setRescheduleDate(p.due_date);
                                   }}
-                                  className="p-1 text-slate-400 hover:text-indigo-400 rounded"
+                                  className="px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 rounded-lg inline-flex items-center gap-1 text-[10px] font-bold"
                                   title="گۆڕینی بەروار"
                                 >
-                                  <Calendar className="w-3.5 h-3.5" />
+                                  <Calendar className="w-3 h-3 shrink-0" />
+                                  <span>گۆڕین</span>
                                 </button>
                               )}
                             </>
                           )}
                         </div>
-                        <div className="font-mono font-bold text-indigo-400 ltr-num">بڕ: ${p.amount}</div>
+                        <div className="font-bold text-indigo-400 whitespace-nowrap">
+                          بڕ: <span className="font-mono ltr-num">${p.amount}</span>
+                        </div>
                       </div>
 
                       {isPartial && (
-                        <div className="text-[11px] font-mono text-amber-300">
-                          دراوە: ${paidSoFar} • <span className="text-rose-400 font-bold">ماوەی مانگ: ${remMonth}</span>
+                        <div className="text-[11px] text-amber-300">
+                          دراوە: <span className="font-mono ltr-num">${paidSoFar}</span> • <span className="text-rose-400 font-bold">ماوەی مانگ: <span className="font-mono ltr-num">${remMonth}</span></span>
                         </div>
                       )}
 
@@ -691,13 +695,13 @@ export const InstallmentsView: React.FC<InstallmentsViewProps> = ({ onViewReceip
 
       {/* مۆداڵی تۆمارکردنی پارەدانی مانگانە (تەواو یان بەشەکی یان زیاتر لە مانگێک) */}
       {showPayModal && payingPayment && selectedInstallment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm max-h-[90dvh] overflow-y-auto p-5 shadow-2xl">
             <h3 className="text-sm font-black text-white mb-1">وەرگرتنی پارەی قیست (تەواو یان بەشەکی)</h3>
             <p className="text-xs text-slate-400 mb-3">
               مانگی ({payingPayment.installment_number}) • وادە: <span className="font-mono ltr-num">{payingPayment.due_date}</span>
               <span className="block mt-1 text-indigo-300">
-                دەتوانیت بەشێکی پارەکە وەربگریت یان چەند مانگێک پێکەوە (تا ${selectedInstallment.remaining_balance}).
+                دەتوانیت بەشێکی پارەکە وەربگریت یان چەند مانگێک پێکەوە (تا <span className="font-mono ltr-num">${selectedInstallment.remaining_balance}</span>).
               </span>
             </p>
 

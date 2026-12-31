@@ -12,11 +12,13 @@ const REDIS_META_KEY = process.env.UPSTASH_META_KEY || 'ruya_mobile_sync_meta';
 let redisClient: Redis | null = null;
 let lastSyncAt: string | null = null;
 let lastError: string | null = null;
-let isSyncing = false;
+let inFlightSync: Promise<boolean> | null = null;
 let pendingResync = false;
 let syncTimer: NodeJS.Timeout | null = null;
-let inFlightRestore: Promise<boolean> | null = null;
+let inFlightRestore: Promise<RestoreResult> | null = null;
 let lastMetaCheckAt = 0;
+
+export type RestoreResult = 'restored' | 'empty' | 'error' | 'disabled';
 
 function getRedisClient(): Redis | null {
     if (redisClient) return redisClient;
@@ -54,11 +56,11 @@ export function getCloudSyncStatus() {
 /**
  * گەڕاندنەوەی داتابەیس لە Upstash Redis / Vercel KV Cloud پێش کردنەوەی SQLite (بە قوفڵی Single-Flight)
  */
-export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean> {
+export async function restoreDatabaseFromCloud(dbPath: string): Promise<RestoreResult> {
     if (inFlightRestore) return inFlightRestore;
-    inFlightRestore = (async () => {
+    inFlightRestore = (async (): Promise<RestoreResult> => {
         const redis = getRedisClient();
-        if (!redis) return false;
+        if (!redis) return 'disabled';
 
         try {
             const [b64, meta] = await Promise.all([
@@ -68,7 +70,7 @@ export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean>
 
             if (!b64 || typeof b64 !== 'string') {
                 console.log('☁️ هیچ کۆپییەکی پێشووی داتابەیس لە Upstash/Vercel KV نەدۆزرایەوە — داتابەیسی نوێ دروست دەکرێت.');
-                return false;
+                return 'empty';
             }
 
             const gzBuf = Buffer.from(b64, 'base64');
@@ -96,11 +98,11 @@ export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean>
             lastMetaCheckAt = Date.now();
             lastError = null;
             console.log(`☁️ داتابەیسی «روئیا» لە Upstash/Vercel KV گەڕێندرایەوە (${Math.round(sqliteBuf.length / 1024)} KB).`);
-            return true;
+            return 'restored';
         } catch (err: any) {
             lastError = err?.message || 'Cloud restore failed';
             console.error('⚠️ هەڵە لە گەڕاندنەوەی داتابەیس لە کڵاود:', err);
-            return false;
+            return 'error';
         } finally {
             inFlightRestore = null;
         }
@@ -112,7 +114,7 @@ export async function restoreDatabaseFromCloud(dbPath: string): Promise<boolean>
  * پشکنین بۆ داتای نوێتر لە کڵاود (تایبەت بە فرە-ئامێر و Vercel Fluid Compute)
  */
 export async function syncFromCloudIfNewer(dbPath: string, reopenDb: () => void, forceCheck = false): Promise<boolean> {
-    if (isSyncing) return false;
+    if (inFlightSync) return false;
     if (inFlightRestore) {
         await inFlightRestore;
         return false;
@@ -131,8 +133,8 @@ export async function syncFromCloudIfNewer(dbPath: string, reopenDb: () => void,
         lastMetaCheckAt = now;
         const meta = await redis.get<{ updatedAt?: string }>(REDIS_META_KEY);
         if (meta?.updatedAt && meta.updatedAt !== lastSyncAt) {
-            const restored = await restoreDatabaseFromCloud(dbPath);
-            if (restored) {
+            const restoreStatus = await restoreDatabaseFromCloud(dbPath);
+            if (restoreStatus === 'restored') {
                 reopenDb();
                 return true;
             }
@@ -145,55 +147,66 @@ export async function syncFromCloudIfNewer(dbPath: string, reopenDb: () => void,
 
 /**
  * ناردنی کۆپییەکی WAL-Safe و پەستێنراوی داتابەیس بۆ Upstash Redis / Vercel KV
+ * بە شێوەی Queue-Safe بۆ ئەوەی هیچ گۆڕانکارییەکی هاوکات ون نەبێت.
  */
 export async function syncDatabaseToCloudNow(db: any, dbPath: string): Promise<boolean> {
     const redis = getRedisClient();
     if (!redis) return false;
 
-    if (isSyncing) {
+    if (inFlightSync) {
         pendingResync = true;
-        return true;
+        await inFlightSync;
+        if (inFlightSync) {
+            return await inFlightSync;
+        }
+        return lastError === null;
     }
 
-    isSyncing = true;
-    const tempBackupPath = `${dbPath}.cloudsync.${Date.now()}.tmp`;
-
-    try {
-        await db.backup(tempBackupPath);
-        const rawBuf = fs.readFileSync(tempBackupPath);
-        const gzBuf = zlib.gzipSync(rawBuf, { level: 6 });
-        const b64 = gzBuf.toString('base64');
-
-        const nowIso = new Date().toISOString();
-        await Promise.all([
-            redis.set(REDIS_DATA_KEY, b64),
-            redis.set(REDIS_META_KEY, {
-                updatedAt: nowIso,
-                rawBytes: rawBuf.length,
-                compressedBytes: gzBuf.length,
-                project: 'peshangay-ruaia-pos',
-            }),
-        ]);
-
-        lastSyncAt = nowIso;
-        lastError = null;
-        return true;
-    } catch (err: any) {
-        lastError = err?.message || 'Cloud sync failed';
-        console.error('⚠️ هەڵە لە هاوکاتکردنی داتابەیس بۆ کڵاود:', err);
-        return false;
-    } finally {
-        try {
-            if (fs.existsSync(tempBackupPath)) fs.unlinkSync(tempBackupPath);
-        } catch {
-            // ignore cleanup error
-        }
-        isSyncing = false;
-        if (pendingResync) {
+    const runSyncLoop = async (): Promise<boolean> => {
+        let ok = false;
+        do {
             pendingResync = false;
-            await syncDatabaseToCloudNow(db, dbPath);
-        }
-    }
+            const tempBackupPath = `${dbPath}.cloudsync.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
+            try {
+                await db.backup(tempBackupPath);
+                const rawBuf = fs.readFileSync(tempBackupPath);
+                const gzBuf = zlib.gzipSync(rawBuf, { level: 6 });
+                const b64 = gzBuf.toString('base64');
+
+                const nowIso = new Date().toISOString();
+                await Promise.all([
+                    redis.set(REDIS_DATA_KEY, b64),
+                    redis.set(REDIS_META_KEY, {
+                        updatedAt: nowIso,
+                        rawBytes: rawBuf.length,
+                        compressedBytes: gzBuf.length,
+                        project: 'peshangay-ruaia-pos',
+                    }),
+                ]);
+
+                lastSyncAt = nowIso;
+                lastError = null;
+                ok = true;
+            } catch (err: any) {
+                lastError = err?.message || 'Cloud sync failed';
+                console.error('⚠️ هەڵە لە هاوکاتکردنی داتابەیس بۆ کڵاود:', err);
+                ok = false;
+            } finally {
+                try {
+                    if (fs.existsSync(tempBackupPath)) fs.unlinkSync(tempBackupPath);
+                } catch {
+                    // ignore cleanup error
+                }
+            }
+        } while (pendingResync);
+        return ok;
+    };
+
+    inFlightSync = runSyncLoop().finally(() => {
+        inFlightSync = null;
+    });
+
+    return inFlightSync;
 }
 
 /**

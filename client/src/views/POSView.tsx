@@ -571,7 +571,7 @@ export const POSView: React.FC<POSViewProps> = ({
               value={barcodeInput}
               onChange={(e) => setBarcodeInput(e.target.value)}
               placeholder="سکانکردنی بارکۆد یان IMEI..."
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
+              className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 sm:py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-sans"
             />
             <Barcode className="w-4 h-4 text-sky-400 absolute left-3 top-3 sm:top-2.5" />
           </form>
@@ -623,7 +623,7 @@ export const POSView: React.FC<POSViewProps> = ({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3.5 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 content-start">
+        <div className="flex-1 overflow-y-auto p-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 content-start">
           {filteredProducts.length === 0 ? (
             <div className="col-span-full py-16 text-center text-slate-500 text-xs">
               هیچ کاڵایەک لە کۆگادا نییە. لە بەشی «کاڵاکان و کۆگا» کاڵا و مۆبایلەکانت زیاد بکە.
@@ -643,8 +643,8 @@ export const POSView: React.FC<POSViewProps> = ({
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <div className="flex items-center justify-between gap-1 mb-1.5">
+                      <span className="text-[10px] font-bold text-slate-400 truncate">
                         {p.brand || 'روئیا'}
                       </span>
                       <span
@@ -664,17 +664,17 @@ export const POSView: React.FC<POSViewProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-end justify-between">
-                    <div>
+                  <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-end justify-between gap-1.5">
+                    <div className="min-w-0">
                       <div className="text-sm font-black text-emerald-400 font-mono ltr-num">${p.sell_price_usd}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="text-[10px] text-slate-500 font-mono ltr-num whitespace-nowrap">
                         {Math.round(p.sell_price_usd * (exchangeRate / 100)).toLocaleString()} د.ع
                       </div>
                     </div>
 
-                    <div className="text-left">
+                    <div className="text-left shrink-0">
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        className={`inline-block whitespace-nowrap text-[10px] font-bold px-1.5 py-0.5 rounded ${
                           isOutOfStock
                             ? 'bg-rose-500/20 text-rose-400'
                             : p.stock_quantity <= p.min_stock_alert
@@ -709,7 +709,7 @@ export const POSView: React.FC<POSViewProps> = ({
 
       {/* بەشی چەپ (سەبەتەی فرۆشتن و دارایی) */}
       <div
-        className={`w-full lg:w-[450px] flex-1 lg:flex-none bg-slate-900 flex-col justify-between shrink-0 shadow-xl overflow-y-auto lg:overflow-hidden min-h-0 ${
+        className={`w-full lg:w-[390px] xl:w-[430px] flex-1 lg:flex-none bg-slate-900 flex-col shrink-0 shadow-xl overflow-hidden min-h-0 ${
           mobilePane === 'cart' ? 'flex' : 'hidden lg:flex'
         }`}
       >
@@ -783,87 +783,90 @@ export const POSView: React.FC<POSViewProps> = ({
           </div>
         </div>
 
-        {/* لیستی کاڵاکانی ناو سەبەتە */}
-        <div className="lg:flex-1 lg:overflow-y-auto p-3 space-y-2 min-h-[100px]">
+        {/* ناوەڕۆکی سکرۆڵکراو: لیستی کاڵاکان + ڕێکخستنی وردی قیست/قەرز */}
+        <div className="flex-1 overflow-y-auto min-h-0 p-3 space-y-2.5">
           {cart.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-slate-500 text-center py-8">
+            <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-slate-500 text-center py-8">
               <Package className="w-9 h-9 mb-2 opacity-30" />
               <p className="text-xs">سەبەتەی فرۆشتن بەتاڵە.</p>
               <p className="text-[11px] text-slate-600 mt-0.5">کاڵایەک سکان بکە یان لە کەتەلۆگ هەڵیبژێرە.</p>
             </div>
           ) : (
-            cart.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs gap-2"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="font-bold text-slate-200 truncate">{item.item_name}</div>
-                  {item.imei && (
-                    <div className="text-[10px] text-sky-400 font-mono mt-0.5">
-                      IMEI: {item.imei}
+            <div className="space-y-2">
+              {cart.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs gap-2"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-slate-200 truncate">{item.item_name}</div>
+                    {item.imei && (
+                      <div className="text-[10px] text-sky-400 font-mono mt-0.5 ltr-num">
+                        IMEI: {item.imei}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <span className="text-[10px] text-slate-400">نرخ ($):</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.5"
+                        value={item.unit_price}
+                        onChange={(e) => updateUnitPrice(idx, Number(e.target.value))}
+                        className="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-400 text-center focus:outline-none focus:border-indigo-500"
+                      />
+                      <span className="text-[11px] text-slate-400">
+                        × {item.quantity} = <b className="text-white font-mono ltr-num">${item.unit_price * item.quantity}</b>
+                      </span>
                     </div>
-                  )}
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-[10px] text-slate-400">نرخ ($):</span>
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.5"
-                      value={item.unit_price}
-                      onChange={(e) => updateUnitPrice(idx, Number(e.target.value))}
-                      className="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-400 text-center focus:outline-none focus:border-indigo-500"
-                    />
-                    <span className="text-[11px] text-slate-400">
-                      × {item.quantity} = <b className="text-white font-mono">${item.unit_price * item.quantity}</b>
-                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {item.type === 'accessory' && (
+                      <div className="flex items-center bg-slate-800 rounded-lg p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(idx, -1)}
+                          className="p-1.5 text-slate-400 hover:text-white"
+                          aria-label="کەمکردنەوە"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="px-1.5 font-bold text-white text-xs">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(idx, 1)}
+                          className="p-1.5 text-slate-400 hover:text-white"
+                          aria-label="زیادکردن"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(idx)}
+                      className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                      aria-label="لابردن"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {item.type === 'accessory' && (
-                    <div className="flex items-center bg-slate-800 rounded-lg p-0.5">
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(idx, -1)}
-                        className="p-1 text-slate-400 hover:text-white"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="px-1.5 font-bold text-white text-xs">{item.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(idx, 1)}
-                        className="p-1 text-slate-400 hover:text-white"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => removeFromCart(idx)}
-                    className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))
+              ))}
+            </div>
           )}
-        </div>
 
-        {/* بەشی حسابات و ڕێکخستنی وردی قیست و قەرز */}
-        <div className="p-3.5 bg-slate-950 border-t border-slate-800 space-y-2.5 lg:max-h-[62vh] lg:overflow-y-auto shrink-0">
           {/* پانێڵی وردی قیست */}
           {saleType === 'installment' && (
             <div className="bg-indigo-950/35 border border-indigo-700/40 rounded-xl p-3 space-y-2.5 text-xs">
               {/* نرخی کاش vs نرخی قیست */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">نرخی کاش / قازانجی قیست:</span>
-                <span className="font-mono text-slate-300">
-                  ${subtotal} <span className="text-emerald-400 font-bold">(+${installmentProfit})</span>
+                <span className="font-mono text-slate-300 flex items-center gap-1.5">
+                  <span className="ltr-num">${subtotal}</span>
+                  <span className="text-emerald-400 font-bold ltr-num">(+${installmentProfit})</span>
                 </span>
               </div>
 
@@ -1098,46 +1101,48 @@ export const POSView: React.FC<POSViewProps> = ({
             </div>
           )}
 
-          {/* حساباتی سەرەکی */}
+          {/* حساباتی سەرەکی جێگیر لە خوارەوە (هەمیشە دیارە) */}
+        </div>
+        <div className="p-3 bg-slate-950 border-t border-slate-800 space-y-2 shrink-0">
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between text-slate-400">
               <span>کۆی کاڵاکان:</span>
               <span className="font-mono font-semibold text-slate-200 ltr-num">${subtotal}</span>
             </div>
 
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400">داشکاندن ($):</span>
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <span className="text-slate-400 whitespace-nowrap shrink-0">داشکاندن ($):</span>
               <input
                 type="number"
                 min={0}
                 value={discount || ''}
                 onChange={(e) => setDiscount(Number(e.target.value) || 0)}
                 placeholder="0"
-                className="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-left font-mono text-xs text-rose-400 focus:outline-none"
+                className="w-24 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-xs text-rose-400 focus:outline-none shrink-0"
               />
             </div>
 
-            <div className="flex justify-between items-baseline pt-1 border-t border-slate-800">
-              <span className="text-sm font-black text-white">کۆی کۆتایی:</span>
-              <div className="text-left">
+            <div className="flex flex-nowrap justify-between items-baseline gap-2 pt-1 border-t border-slate-800">
+              <span className="text-sm font-black text-white whitespace-nowrap shrink-0">کۆی کۆتایی:</span>
+              <div className="text-left shrink-0">
                 <span className="text-lg font-black text-emerald-400 font-mono ltr-num">${finalTotal}</span>
-                <span className="block text-[11px] text-slate-500 font-mono">
+                <span className="block text-[11px] text-slate-500 font-mono ltr-num">
                   {Math.round(finalTotal * (exchangeRate / 100)).toLocaleString()} د.ع
                 </span>
               </div>
             </div>
 
             {saleType !== 'installment' && (
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-slate-300 font-bold">
-                  {saleType === 'debt' ? 'بڕی دراو ئێستا ($):' : 'بڕی دراو بە کاش ($):'}
+              <div className="flex flex-nowrap items-center justify-between gap-2 pt-1">
+                <span className="text-slate-300 font-bold whitespace-nowrap shrink-0">
+                  {saleType === 'debt' ? 'بڕی دراو ($):' : 'دراو بە کاش ($):'}
                 </span>
                 <input
                   type="number"
                   min={0}
                   value={paidAmount}
                   onChange={(e) => setPaidAmount(Number(e.target.value))}
-                  className="w-28 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-left font-mono text-xs font-black text-emerald-300 focus:outline-none focus:border-emerald-500"
+                  className="w-24 sm:w-28 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono text-xs font-black text-emerald-300 focus:outline-none focus:border-emerald-500 shrink-0"
                 />
               </div>
             )}
@@ -1149,14 +1154,14 @@ export const POSView: React.FC<POSViewProps> = ({
                   onClick={() => setPaidAmount(finalTotal)}
                   className="flex-1 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-[10px] font-bold"
                 >
-                  تەواو (${finalTotal})
+                  تەواو (<span className="ltr-num font-mono">${finalTotal}</span>)
                 </button>
                 {[25, 50, 100].map((amt) => (
                   <button
                     key={amt}
                     type="button"
                     onClick={() => setPaidAmount((prev) => (Number(prev) || 0) + amt)}
-                    className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded-lg text-[10px] font-mono font-bold"
+                    className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded-lg text-[10px] font-mono font-bold ltr-num"
                   >
                     +${amt}
                   </button>

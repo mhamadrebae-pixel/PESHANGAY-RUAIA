@@ -14,7 +14,7 @@ export const DB_PATH = process.env.DB_PATH || (IS_VERCEL ? '/tmp/ruya_mobile.db'
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 // گەڕاندنەوەی داتابەیس لە Upstash / Vercel KV پێش کردنەوەی SQLite
-const restoredFromCloud = await restoreDatabaseFromCloud(DB_PATH);
+const cloudRestoreResult = await restoreDatabaseFromCloud(DB_PATH);
 
 function openSqliteConnection(): Database.Database {
     const conn = new Database(DB_PATH, {
@@ -67,8 +67,14 @@ export function initializeDatabase() {
     // زانیارییە سەرەتاییەکان ئەگەر داتابەیسەکە تازە بێت
     seedInitialData();
 
-    // ئەگەر کڵاود چالاک بێت و یەکەم جار بێت، کۆپیی سەرەتایی بنێرە بۆ Upstash
-    if (!restoredFromCloud) {
+    // دڵنیابوون لە بوونی لینکی لۆکەیشنی گووگڵ ماپس تەنانەت بۆ داتابەیسە کۆنەکان
+    db.prepare(`
+        INSERT OR IGNORE INTO settings (key, value, description)
+        VALUES ('shop_location_url', 'https://maps.app.goo.gl/1MstcfB8gqHTc9xS7', 'لینکی لۆکەیشنی دوکان لە Google Maps')
+    `).run();
+
+    // تەنها کاتێک کۆپیی سەرەتایی بنێرە بۆ Upstash کە دڵنیابین کڵاودەکە بەڕاستی بەتاڵ بووە (نەک لە کاتی هەڵەی تۆڕدا!)
+    if (cloudRestoreResult === 'empty') {
         scheduleCloudSync(db, DB_PATH);
     }
 

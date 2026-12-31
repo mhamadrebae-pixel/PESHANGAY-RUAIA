@@ -28,6 +28,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
     shop_phone_1: '0750 000 0000',
     shop_phone_2: '0770 000 0000',
     shop_address: 'کوردستان، ناوبازاڕ',
+    shop_location_url: 'https://maps.app.goo.gl/1MstcfB8gqHTc9xS7',
     exchange_rate: '153000',
     receipt_footer_note: 'سوپاس بۆ سەردانەکەتان.',
     installment_terms: 'مەرجەکانی گرێبەستی قیست.',
@@ -198,7 +199,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
       <div className="pb-2 border-b border-slate-800">
         <h2 className="text-lg sm:text-xl font-black text-white">ڕێکخستنە گشتییەکان، باکئەپ و بەکارهێنەران</h2>
         <p className="text-xs text-slate-400 mt-0.5">
-          ناونیشانی فەرمی دوکانی روئیا، نرخی دۆلار، پاراستنی داتابەیس (Backup)، گۆڕینی تێپەڕەوشە و دەسەڵاتەکان
+          ناونیشانی فەرمی دوکانی روئیا، نرخی دۆلار، پاراستنی داتابەیس، گۆڕینی تێپەڕەوشە و دەسەڵاتەکان
         </p>
       </div>
 
@@ -262,8 +263,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
             : 'bg-slate-900 border-slate-800 text-slate-400'
         }`}>
-          <div className="flex items-center gap-2">
-            <Cloud className={`w-4 h-4 ${cloudStatus.enabled ? 'text-emerald-400' : 'text-slate-500'}`} />
+          <div className="flex items-start sm:items-center gap-2">
+            <Cloud className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${cloudStatus.enabled ? 'text-emerald-400' : 'text-slate-500'}`} />
             <span>
               {cloudStatus.enabled
                 ? 'پەیوەستە بە Upstash Redis Cloud — هەموو داتاکان خۆکارانە لە کڵاود پارێزراون.'
@@ -299,7 +300,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">نرخی $100 بە دینار (Exchange Rate):</label>
+              <label className="block text-slate-300 font-medium mb-1">
+                نرخی <span className="font-mono ltr-num">$100</span> بە دینار (Exchange Rate):
+              </label>
               <input
                 type="number"
                 required
@@ -342,22 +345,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-slate-300 font-medium mb-1">تێبینی ژێرەوەی پسوولەی فرۆشتن:</label>
+              <label className="block text-slate-300 font-medium mb-1">لینکی لۆکەیشنی دوکان لە Google Maps</label>
               <input
-                type="text"
+                type="url"
+                dir="ltr"
+                value={settings.shop_location_url || ''}
+                onChange={(e) => setSettings({ ...settings, shop_location_url: e.target.value })}
+                placeholder="https://maps.app.goo.gl/..."
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white font-mono text-left"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-slate-300 font-medium mb-1">تێبینی ژێرەوەی پسوولەی فرۆشتن:</label>
+              <textarea
+                rows={2}
                 value={settings.receipt_footer_note}
                 onChange={(e) => setSettings({ ...settings, receipt_footer_note: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white leading-relaxed"
               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block text-slate-300 font-medium mb-1">مەرجە یاساییەکانی گرێبەستی قیست:</label>
               <textarea
-                rows={3}
+                rows={4}
                 value={settings.installment_terms}
                 onChange={(e) => setSettings({ ...settings, installment_terms: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white leading-relaxed"
               />
             </div>
           </div>
@@ -446,36 +461,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">ناوی بەکارهێنەر (Username):</label>
+              <label className="block text-slate-300 font-medium mb-1">ناوی بەکارهێنەر (Username)</label>
               <input
                 type="text"
                 required
+                dir="ltr"
                 value={newUserUsername}
                 onChange={(e) => setNewUserUsername(e.target.value)}
                 placeholder="diyar_cashier"
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono"
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 text-white text-left font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">تێپەڕەوشە (Password):</label>
+              <label className="block text-slate-300 font-medium mb-1">تێپەڕەوشە (Password)</label>
               <input
                 type="password"
                 required
                 minLength={4}
+                dir="ltr"
                 value={newUserPassword}
                 onChange={(e) => setNewUserPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono"
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 text-white text-left font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">دەسەڵات (Role):</label>
+              <label className="block text-slate-300 font-medium mb-1">دەسەڵات (Role)</label>
               <select
                 value={newUserRole}
                 onChange={(e) => setNewUserRole(e.target.value as any)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white"
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 text-white"
               >
                 <option value="cashier">کاشێر (فرۆشتن و قیست)</option>
                 <option value="admin">بەڕێوەبەر (دەسەڵاتی تەواو)</option>
@@ -483,14 +500,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">ژمارەی مۆبایل:</label>
+              <label className="block text-slate-300 font-medium mb-1">ژمارەی مۆبایل</label>
               <input
                 type="text"
                 dir="ltr"
                 value={newUserPhone}
                 onChange={(e) => setNewUserPhone(e.target.value)}
                 placeholder="0750 000 0000"
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white text-right font-mono"
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 sm:p-2 text-white text-left font-mono"
               />
             </div>
 
@@ -510,16 +527,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             {users.map((u) => (
               <div
                 key={u.id}
-                className={`p-3 bg-slate-950 border border-slate-800/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+                className={`p-3 bg-slate-950 border border-slate-800/80 rounded-xl flex items-center justify-between gap-2 text-xs ${
                   u.is_active === 0 ? 'opacity-50' : ''
                 }`}
               >
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-                  <span className="font-bold text-white">{u.name}</span>
-                  <span className="font-mono text-slate-400 text-[11px]">({u.username})</span>
-                  {u.phone && <span className="font-mono text-slate-500 text-[11px] ltr-num">• {u.phone}</span>}
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-white">{u.name}</span>
+                    <span className="font-mono text-slate-400 text-[11px] ltr-num">({u.username})</span>
+                  </div>
+                  {u.phone && (
+                    <div className="font-mono text-slate-500 text-[11px] ltr-num text-right">{u.phone}</div>
+                  )}
                 </div>
-                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     u.role === 'admin' ? 'bg-purple-500/20 text-purple-300' : 'bg-slate-800 text-slate-300'
                   }`}>

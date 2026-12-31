@@ -115,19 +115,21 @@ const MainLayout: React.FC = () => {
   ];
 
   return (
-    <div className="flex h-[100dvh] w-screen overflow-hidden bg-slate-950 font-sans text-slate-100 antialiased select-none">
+    <div className="print-root-shell flex h-[100dvh] w-full overflow-hidden bg-slate-950 font-sans text-slate-100 antialiased">
       {/* سایباری سەرەکی (لە مۆبایل وەک Drawer دەکرێتەوە، لە کۆمپیوتەر جێگیرە) */}
-      <Sidebar
-        activeTab={activeTab}
-        onSelectTab={(tab) => setActiveTab(tab)}
-        lowStockCount={dashboardStats?.lowStockCount || 0}
-        overdueInstallmentsCount={dashboardStats?.overdueInstallmentsCount || 0}
-        isOpenMobile={isMobileMenuOpen}
-        onCloseMobile={() => setIsMobileMenuOpen(false)}
-      />
+      <div className="no-print contents">
+        <Sidebar
+          activeTab={activeTab}
+          onSelectTab={(tab) => setActiveTab(tab)}
+          lowStockCount={dashboardStats?.lowStockCount || 0}
+          overdueInstallmentsCount={dashboardStats?.overdueInstallmentsCount || 0}
+          isOpenMobile={isMobileMenuOpen}
+          onCloseMobile={() => setIsMobileMenuOpen(false)}
+        />
+      </div>
 
       {/* ناوەڕۆکی سەرەکی */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="no-print flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* هێڵی سەرەوە (Header) */}
         <Header
           onOpenScanModal={() => setIsScanModalOpen(true)}

@@ -147,14 +147,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* ناوی دوکان و لۆگۆ بە ستایلی پڕۆفیشناڵ */}
       <div className="p-4 border-b border-slate-800/80 flex items-center justify-between gap-2 bg-slate-950/70">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-black text-sm tracking-widest shadow-lg shadow-indigo-600/30 border border-indigo-400/30 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-black text-sm shadow-lg shadow-indigo-600/30 border border-indigo-400/30 shrink-0">
             <Smartphone className="w-5 h-5" />
           </div>
           <div className="overflow-hidden text-right">
-            <h1 className="font-black text-sm text-white truncate leading-tight tracking-wide">
+            <h1 className="font-black text-sm text-white truncate leading-tight">
               دوکانی مۆبایلی روئیا
             </h1>
-            <p className="text-[11px] text-indigo-400 font-semibold tracking-normal mt-0.5">
+            <p className="text-[11px] text-indigo-400 font-semibold mt-0.5">
               سیستەمی پێشکەوتووی POS
             </p>
           </div>
@@ -190,7 +190,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span>{item.label}</span>
               </div>
               {item.badge !== null && (
-                <span className={`px-2 py-0.5 text-[10px] rounded-full ${item.badgeColor}`}>
+                <span className={`px-2 py-0.5 text-[10px] rounded-full ${item.badge === 'F2' ? 'hidden lg:inline-block' : ''} ${item.badgeColor}`}>
                   {item.badge}
                 </span>
               )}
@@ -206,8 +206,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition-all"
           >
             <div className="flex items-center gap-2.5">
-              <Store className="w-4 h-4 text-emerald-400" />
-              <span>فرۆشگای ئۆنڵاین (/shop)</span>
+              <Store className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>فرۆشگای ئۆنڵاینی کڕیاران</span>
             </div>
             <ExternalLink className="w-3.5 h-3.5 opacity-75" />
           </a>

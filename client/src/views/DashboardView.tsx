@@ -148,11 +148,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
 
       {/* کارتی ئاگاداری کەمی کاڵا و قیست/قەرزی دواکەوتوو */}
       {(stats.lowStockCount > 0 || stats.overdueInstallmentsCount > 0 || stats.overdueDebtsCount > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="flex flex-col md:flex-row gap-3">
           {stats.lowStockCount > 0 && (
             <div
               onClick={() => onNavigateTab('inventory', 'کۆگا و مۆبایلەکان')}
-              className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-amber-500/15 transition-colors"
+              className="flex-1 p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-amber-500/15 transition-colors"
             >
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
@@ -170,7 +170,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
           {(stats.overdueInstallmentsCount > 0 || stats.overdueDebtsCount > 0) && (
             <div
               onClick={() => onNavigateTab(stats.overdueInstallmentsCount > 0 ? 'installments' : 'debts')}
-              className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-rose-500/15 transition-colors"
+              className="flex-1 p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-rose-500/15 transition-colors"
             >
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
@@ -205,7 +205,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             ${today.total_amount?.toLocaleString() || 0}
           </div>
           <div className="mt-2 text-[10px] sm:text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-1">
-            <span>کاش: ${today.cash_total || 0}</span>
+            <span>کاش: <b className="font-mono ltr-num">${today.cash_total || 0}</b></span>
             <span>ژمارە: {today.count || 0}</span>
           </div>
         </div>
@@ -262,8 +262,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             ${fin.netProfit?.toLocaleString() || 0}
           </div>
           <div className="mt-2 text-[10px] sm:text-[11px] text-emerald-300/80 flex flex-wrap items-center justify-between gap-1">
-            <span>فرۆش: ${fin.grossProfit || 0}</span>
-            <span>خەرجی: -${fin.monthExpensesUsd || 0}</span>
+            <span>فرۆش: <b className="font-mono ltr-num">${fin.grossProfit || 0}</b></span>
+            <span>خەرجی: <b className="font-mono ltr-num">-${fin.monthExpensesUsd || 0}</b></span>
           </div>
         </div>
       </div>
@@ -279,7 +279,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             </div>
 
             {/* فلتەری ناوخۆیی */}
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 p-0.5 rounded-xl text-[11px] font-bold">
+            <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 bg-slate-950 border border-slate-800 p-0.5 rounded-xl text-[11px] font-bold">
               <button
                 type="button"
                 onClick={() => setScheduleFilter('all')}
@@ -336,7 +336,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                     }`}
                   >
                     <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                             isInst
@@ -358,7 +358,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                         )}
                         {isPartial && (
                           <span className="text-amber-300 font-bold">
-                            (بەشەکی: ${item.paid_so_far} لە ${item.scheduled_amount} دراوە)
+                            (بەشەکی: <span className="font-mono ltr-num">${item.paid_so_far}</span> لە <span className="font-mono ltr-num">${item.scheduled_amount}</span> دراوە)
                           </span>
                         )}
                       </div>
@@ -369,8 +369,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                         <div className="text-sm font-black font-mono text-emerald-400 ltr-num">
                           ${item.due_amount}
                         </div>
-                        <div className="text-[10px] text-slate-500 font-mono">
-                          کۆی ماوە: ${item.total_remaining}
+                        <div className="text-[10px] text-slate-500">
+                          کۆی ماوە: <span className="font-mono ltr-num">${item.total_remaining}</span>
                         </div>
                       </div>
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Smartphone,
   Tablet,
@@ -114,6 +114,11 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   className = '',
 }) => {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [product.image_url]);
+
   const style = getBrandStyle(product.brand, product.type);
   const Icon = getCategoryIcon(product);
 
@@ -122,8 +127,8 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   if (hasValidImage) {
     return (
       <div
-        className={`relative overflow-hidden flex items-center justify-center ${
-          theme === 'dark' ? 'bg-slate-900/90' : 'bg-slate-100'
+        className={`relative overflow-hidden flex items-center justify-center p-2 ${
+          theme === 'dark' ? 'bg-slate-900/90' : 'bg-slate-100/80'
         } ${className}`}
       >
         <img
@@ -131,7 +136,7 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
           alt={product.name}
           onError={() => setImgError(true)}
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
         />
       </div>
     );
@@ -139,9 +144,9 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
 
   const isDark = theme === 'dark';
   const iconSize =
-    size === 'thumb' ? 'w-5 h-5' : size === 'modal' ? 'w-16 h-16' : 'w-11 h-11';
+    size === 'thumb' ? 'w-5 h-5' : size === 'modal' ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-8 h-8 sm:w-11 sm:h-11';
   const boxSize =
-    size === 'thumb' ? 'w-10 h-10 rounded-xl' : size === 'modal' ? 'w-32 h-32 rounded-3xl' : 'w-20 h-20 rounded-2xl';
+    size === 'thumb' ? 'w-10 h-10 rounded-xl' : size === 'modal' ? 'w-28 h-28 sm:w-32 sm:h-32 rounded-3xl' : 'w-14 h-14 sm:w-20 sm:h-20 rounded-2xl';
 
   return (
     <div
@@ -177,12 +182,12 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
 
       {size !== 'thumb' && (
         <div
-          className={`relative z-10 mt-3 flex items-center gap-1 text-[10px] font-black tracking-[0.2em] uppercase ${
+          className={`relative z-10 mt-3 flex items-center gap-1 text-[10px] font-black uppercase ${
             isDark ? 'text-slate-400/80' : 'text-slate-500'
           }`}
         >
           <Sparkles className="w-2.5 h-2.5 opacity-70" />
-          <span>{style.label}</span>
+          <span dir="ltr">{style.label}</span>
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   ShoppingBag,
@@ -9,6 +9,8 @@ import {
   Copy,
   Check,
   MapPin,
+  Navigation,
+  ExternalLink,
   User,
   Phone,
   FileText,
@@ -81,6 +83,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [copied, setCopied] = useState(false);
   const [sentSuccess, setSentSuccess] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isDark = theme === 'dark';
@@ -151,7 +167,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
       {/* پەنێڵی سەبەتە */}
       <div
-        className={`w-full max-w-md h-full flex flex-col border-r shadow-2xl ${
+        className={`w-full max-w-md h-full flex flex-col sm:border-r shadow-2xl ${
           isDark
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'
@@ -260,34 +276,34 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onRemoveItem(item.key)}
-                          className="p-1 text-slate-400 hover:text-rose-500 transition-colors"
+                          className="p-2 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
                           title="لابردن"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
 
                         <div
-                          className={`inline-flex items-center gap-1 rounded-lg p-0.5 border ${
+                          className={`inline-flex items-center gap-1 rounded-xl p-0.5 border ${
                             isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                           }`}
                         >
                           <button
                             type="button"
                             onClick={() => onUpdateQty(item.key, -1)}
-                            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-indigo-500/15"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-indigo-500/15"
                           >
-                            <Minus className="w-3 h-3" />
+                            <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-6 text-center text-xs font-black font-mono ltr-num">
+                          <span className="w-7 text-center text-xs font-black font-mono ltr-num">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
                             disabled={item.quantity >= item.max_stock}
                             onClick={() => onUpdateQty(item.key, 1)}
-                            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-indigo-500/15 disabled:opacity-30"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-indigo-500/15 disabled:opacity-30"
                           >
-                            <Plus className="w-3 h-3" />
+                            <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -310,13 +326,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 {error && (
-                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-[11px] font-semibold">
+                  <div
+                    className={`p-2.5 rounded-xl border text-[11px] font-semibold ${
+                      isDark
+                        ? 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}
+                  >
                     {error}
                   </div>
                 )}
 
                 {sentSuccess && (
-                  <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold">
+                  <div
+                    className={`p-2.5 rounded-xl border text-[11px] font-semibold ${
+                      isDark
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    }`}
+                  >
                     واتسئەپ کرایەوە! تکایە لەناو واتسئەپ دوگمەی ناردن (Send) داگرە.
                   </div>
                 )}
@@ -336,7 +364,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="flex items-center gap-1 text-[11px] font-semibold mb-1 opacity-80">
                       <Phone className="w-3 h-3" />
@@ -349,7 +377,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       value={customer.phone}
                       onChange={(e) => persistCustomer({ ...customer, phone: e.target.value })}
                       placeholder="0750 000 0000"
-                      className={`${inputClass} font-mono text-right`}
+                      className={`${inputClass} font-mono text-left`}
                     />
                   </div>
 
@@ -406,6 +434,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <option value="installment_inquiry">داواکاری / پرسیار دەربارەی قیست</option>
                   </select>
                 </div>
+
+                {customer.paymentMethod === 'pickup' && (
+                  <a
+                    href={shop.shop_location_url || 'https://maps.app.goo.gl/1MstcfB8gqHTc9xS7'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 text-[11px] font-bold transition-colors ${
+                      isDark
+                        ? 'bg-sky-500/10 border-sky-500/30 text-sky-300 hover:bg-sky-500/20'
+                        : 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Navigation className="w-3.5 h-3.5 shrink-0" />
+                      <span>بینینی لۆکەیشنی دوکان لە Google Maps</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                )}
 
                 <div>
                   <label className="flex items-center gap-1 text-[11px] font-semibold mb-1 opacity-80">

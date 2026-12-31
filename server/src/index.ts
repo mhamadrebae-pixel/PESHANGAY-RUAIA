@@ -34,7 +34,7 @@ app.use(cors({
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 const IS_VERCEL = Boolean(process.env.VERCEL && !process.env.DOCKER_CONTAINER);
 
@@ -44,6 +44,7 @@ initializeDatabase();
 // هاوکاتکردنی خۆکار لەگەڵ Upstash / Vercel KV
 // لەسەر Vercel: پێش داواکاری داتای نوێتر لە کڵاود دەهێنێتەوە، و لە کاتی نووسیندا پێش ناردنی وەڵام پاشەکەوتی دەکات!
 app.use('/api', async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     const isWrite = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
 
     if (IS_VERCEL && isCloudSyncEnabled()) {

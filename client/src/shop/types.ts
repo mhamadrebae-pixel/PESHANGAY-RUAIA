@@ -4,6 +4,7 @@ export interface ShopInfo {
   shop_phone_2: string;
   shop_whatsapp: string;
   shop_address: string;
+  shop_location_url?: string;
   exchange_rate: string;
   shop_tagline: string;
 }

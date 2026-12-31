@@ -33,7 +33,7 @@ export const LoginView: React.FC = () => {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 mx-auto flex items-center justify-center text-white shadow-xl shadow-indigo-600/25 mb-4">
             <Smartphone className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-black text-white tracking-wide">دوکانی مۆبایلی روئیا</h1>
+          <h1 className="text-2xl font-black text-white">دوکانی مۆبایلی روئیا</h1>
           <p className="text-xs text-slate-400 mt-1">تکایە ناوی بەکارهێنەر و تێپەڕەوشە بنووسە بۆ چوونەژوورەوە</p>
         </div>
 
@@ -46,7 +46,7 @@ export const LoginView: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">ناوی بەکارهێنەر (Username):</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">ناوی بەکارهێنەر (Username)</label>
             <div className="relative">
               <input
                 type="text"
@@ -56,15 +56,15 @@ export const LoginView: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 dir="ltr"
-                className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 pl-10 text-sm text-white text-right placeholder-slate-500 focus:outline-none transition-colors font-mono"
+                className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl pr-4 pl-10 py-3 text-sm text-white text-left placeholder-slate-500 focus:outline-none transition-colors font-mono"
                 placeholder="admin"
               />
-              <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+              <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5 pointer-events-none" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">تێپەڕەوشە (Password):</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">تێپەڕەوشە (Password)</label>
             <div className="relative">
               <input
                 type="password"
@@ -73,10 +73,10 @@ export const LoginView: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 dir="ltr"
-                className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 pl-10 text-sm text-white text-right placeholder-slate-500 focus:outline-none transition-colors font-mono"
+                className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl pr-4 pl-10 py-3 text-sm text-white text-left placeholder-slate-500 focus:outline-none transition-colors font-mono"
                 placeholder="••••••••"
               />
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5 pointer-events-none" />
             </div>
           </div>
 
